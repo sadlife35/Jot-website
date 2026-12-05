@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy — Jot</title>
+<meta name="description" content="Jot's privacy policy. The short version: nothing leaves your PC." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='%23F4EFE6'/><g fill='%231B5E63'><rect x='6' y='16' width='8' height='16' rx='4'/><rect x='20' y='8' width='8' height='32' rx='4'/><rect x='34' y='16' width='8' height='16' rx='4'/></g></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FFFFE0;--fg:#1C1A17;--dim:#635C52;--hair:#D9D2C2;--teal:#1B5E63;--raised:#FDFAF3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:17px;line-height:1.7;padding:60px 24px 100px}
+  .wrap{max-width:720px;margin:0 auto}
+  .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:56px;text-decoration:none;color:inherit}
+  .brand .wm{font-family:'Instrument Serif',serif;font-style:italic;font-size:22px}
+  .micro{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:24px;display:block}
+  h1{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:clamp(44px,6vw,80px);line-height:1;letter-spacing:-0.025em;margin-bottom:40px;color:var(--fg)}
+  h2{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:28px;line-height:1.1;letter-spacing:-0.02em;margin:48px 0 16px;color:var(--fg)}
+  p{color:var(--fg);margin-bottom:14px}
+  p.dim{color:var(--dim)}
+  ul{list-style:none;padding:0;margin:0 0 20px}
+  ul li{position:relative;padding-left:22px;margin-bottom:10px;color:var(--fg)}
+  ul li::before{content:"—";position:absolute;left:0;color:var(--teal)}
+  code{font-family:'JetBrains Mono',monospace;background:var(--raised);padding:2px 7px;border-radius:5px;font-size:.88em;border:1px solid var(--hair)}
+  a{color:var(--teal)}
+  hr{border:0;border-top:1px solid var(--hair);margin:48px 0}
+  .foot{margin-top:60px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .foot a{color:var(--dim)}
+  .foot a:hover{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 48 48" width="28" height="28" fill="#1B5E63" aria-hidden="true"><rect x="6" y="16" width="8" height="16" rx="4"/><rect x="20" y="8" width="8" height="32" rx="4"/><rect x="34" y="16" width="8" height="16" rx="4"/></svg>
+    <span class="wm">Jot</span>
+  </a>
+  <span class="micro">Privacy · last updated 2026-11-30</span>
+  <h1>Nothing leaves your PC.</h1>
+  <p>Jot is a local-first voice dictation tool. This page explains what that means in practice, in plain words.</p>
+
+  <h2>What Jot collects</h2>
+  <p>Nothing. There is no server, no account, no identifier.</p>
+  <ul>
+    <li>No analytics.</li>
+    <li>No telemetry.</li>
+    <li>No crash reporting.</li>
+    <li>No "anonymized" usage data.</li>
+  </ul>
+
+  <h2>What Jot writes to disk</h2>
+  <ul>
+    <li>A short <code>.wav</code> for the current dictation — auto-deleted the moment transcription returns.</li>
+    <li>Your <code>settings.json</code> — editable by you in any text editor.</li>
+    <li>If you use meetings mode: one markdown file per meeting, in a folder you chose.</li>
+  </ul>
+  <p class="dim">A CI test in the Jot repo fails the build if any <code>.wav</code> is left behind after a round-trip, so the no-residue promise is checked on every commit.</p>
+
+  <h2>Network calls</h2>
+  <p>Exactly one, and only the first time you run Jot: downloading the Whisper model you chose from Hugging Face. The file's SHA is verified against a pinned hash before load. After that, Jot never touches the network again.</p>
+
+  <h2>This landing page</h2>
+  <p>This page serves fonts from Google Fonts. It uses no cookies, no analytics, no tag managers, and does not phone home.</p>
+  <p class="dim"><code>localStorage</code> is used only to remember which hero tab (Dictation / Meetings) you last viewed. Clearing site data clears it.</p>
+
+  <h2>Contact</h2>
+  <p>Open an issue on <a href="https://github.com/sadlife35/Jot/issues">GitHub</a>.</p>
+
+  <hr/>
+  <div class="foot">
+    <span>© 2026 Jot Contributors · Apache 2.0</span>
+    <span><a href="/">Home</a> · <a href="/terms.html">Terms</a></span>
+  </div>
+</div>
+</body>
+</html>

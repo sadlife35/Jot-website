@@ -1,0 +1,2721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#FFFFE0" />
+<meta name="color-scheme" content="light" />
+<title>Jot — talk, it types. locally.</title>
+<meta name="description" content="Local-first voice dictation for Windows. Transcribes on your PC with Whisper. No cloud, no account, no telemetry. Open source (Apache 2.0)." />
+<link rel="canonical" href="https://jotapp.dev/" />
+<meta property="og:title" content="Jot — talk, it types. locally." />
+<meta property="og:description" content="Local-first voice dictation for Windows. Transcribes on your PC with Whisper. No cloud, no account, no telemetry. Open source (Apache 2.0)." />
+<meta property="og:url" content="https://jotapp.dev/" />
+<meta property="og:site_name" content="Jot" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Jot — talk, it types. locally." />
+<meta name="twitter:description" content="Local-first voice dictation for Windows. Transcribes on your PC with Whisper. No cloud, no account, no telemetry. Open source (Apache 2.0)." />
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='%23F4EFE6'/><g fill='%231B5E63'><rect x='6' y='16' width='8' height='16' rx='4'/><rect x='20' y='8' width='8' height='32' rx='4'/><rect x='34' y='16' width='8' height='16' rx='4'/></g></svg>" />
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23F4EFE6'/><g fill='%231B5E63' transform='translate(22.5 22.5) scale(2.8125)'><rect x='6' y='16' width='8' height='16' rx='4'/><rect x='20' y='8' width='8' height='32' rx='4'/><rect x='34' y='16' width='8' height='16' rx='4'/></g></svg>" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Jot — talk, it types. locally." />
+<meta property="og:description" content="Local-first voice dictation for Windows. Transcribes on your PC with Whisper. No cloud, no account, no telemetry. Open source." />
+<meta property="og:image" content="og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="Jot" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Jot — talk, it types. locally." />
+<meta name="twitter:description" content="Local-first voice dictation for Windows. Open source, no cloud, no account." />
+<meta name="twitter:image" content="og.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Fraunces:ital,wght@1,400;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFE0;
+    --paper:#EDE6D6;
+    --raised:#FDFAF3;
+    --fg:#1C1A17;
+    --dim:#635C52;
+    --hair:#D9D2C2;
+    --teal:#1B5E63;
+    --teal-h:#247079;
+    --teal-ink:#0D3F42;
+    --warm:#D9A458;
+    --warm-h:#E8B36A;
+    --ease:cubic-bezier(0.22,1,0.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  ::selection{background:var(--teal);color:var(--bg)}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(27,94,99,.035), transparent 40%),
+      radial-gradient(circle at 88% 70%, rgba(27,94,99,.04), transparent 40%);
+  }
+  a{color:var(--teal);text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+  button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit}
+  code,.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+  h1,h2,h3,.serif{font-family:'Instrument Serif','Fraunces',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-0.02em;color:var(--fg)}
+  .micro{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:var(--dim);font-weight:500}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+  /* Keyboard shortcuts overlay */
+  .kbd-help{
+    position:fixed;inset:0;z-index:95;background:rgba(28,26,23,.6);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .kbd-help.on{opacity:1;pointer-events:auto}
+  .kbd-help .box{
+    background:var(--raised);border:1px solid var(--hair);border-radius:16px;padding:28px 32px;
+    max-width:420px;width:100%;box-shadow:0 30px 70px rgba(28,26,23,.25);
+  }
+  .kbd-help h4{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:400;font-size:28px;letter-spacing:-0.02em;margin:0 0 20px;color:var(--fg)}
+  .kbd-help ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin:0;padding:0}
+  .kbd-help li{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--fg)}
+  .kbd-help kbd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg);padding:3px 8px;border-radius:5px;border:1px solid var(--hair);border-bottom-width:2px;color:var(--fg)}
+  .kbd-help .hint{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+
+  /* Perceived-perf: let below-the-fold sections skip offscreen paint */
+  section.scenes, section.showcase, section.demo, section.features, section.compare, section.collage, section.steps, section.faq{
+    content-visibility:auto;
+    contain-intrinsic-size:auto 800px;
+  }
+
+  /* Scroll progress bar */
+  .scroll-progress{
+    position:fixed;top:0;left:0;right:0;height:2px;z-index:999;pointer-events:none;
+    background:rgba(217,164,88,.08);
+  }
+  .scroll-progress .fill{
+    height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--warm));
+    transition:width .1s linear;
+  }
+
+  /* Grain overlay — paper texture */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:200;mix-blend-mode:multiply;opacity:.35;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Ambient marker ring — rotating ornament anchored upper-right of hero */
+  .ring{
+    position:absolute;right:-120px;top:40px;width:360px;height:360px;
+    opacity:.5;pointer-events:none;animation:spin 60s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ring text{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:13px;fill:var(--teal-ink);letter-spacing:.14em}
+
+  /* ===== NAV ===== */
+  .ticker{background:var(--teal-ink);color:#E8E1D0;height:30px;overflow:hidden;display:flex;align-items:center}
+  .ticker-track{display:flex;gap:0;white-space:nowrap;animation:tick 28s linear infinite;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.28em;text-transform:uppercase}
+  .ticker-track span{padding:0 36px;position:relative}
+  .ticker-track span::after{content:"◦";position:absolute;right:-4px;color:#E8E1D0;opacity:.6}
+  @keyframes tick{to{transform:translateX(-50%)}}
+
+  header.nav{
+    position:sticky;top:16px;z-index:50;
+    padding:0 24px;margin-top:16px;
+  }
+  .nav-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px 10px 22px;max-width:1140px;margin:0 auto;gap:20px;
+    background:rgba(253,250,243,.92);backdrop-filter:saturate(1.3) blur(14px);-webkit-backdrop-filter:saturate(1.3) blur(14px);
+    border:1px solid var(--hair);border-radius:999px;
+    box-shadow:0 10px 30px rgba(28,26,23,.08),0 2px 6px rgba(28,26,23,.04);
+  }
+  .nav-pill{
+    display:inline-flex;background:var(--bg);border:1px solid var(--hair);
+    border-radius:999px;padding:4px;gap:2px;
+  }
+  .nav-pill button{
+    background:transparent;border:0;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+    color:var(--dim);padding:8px 18px;border-radius:999px;
+    transition:background .18s, color .18s;
+  }
+  .nav-pill button.on{background:var(--bg-raised);color:var(--fg);box-shadow:0 1px 3px rgba(28,26,23,.1),0 1px 0 rgba(255,255,255,.6) inset}
+  .nav-pill button:not(.on):hover{color:var(--fg)}
+  @media(max-width:800px){.nav-pill{display:none}}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .wordmark{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:24px;letter-spacing:-0.02em}
+  .logo-wave rect{transform-origin:center;transition:transform .14s var(--ease)}
+  .logo-wave.p1 rect:nth-child(1){transform:scaleY(1.45)}
+  .logo-wave.p2 rect:nth-child(2){transform:scaleY(1.25)}
+  .logo-wave.p3 rect:nth-child(3){transform:scaleY(1.45)}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{color:var(--fg);font-size:14px;font-weight:500;position:relative}
+  .nav-links a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s var(--ease)}
+  .nav-links a:not(.btn):hover::after{transform:scaleX(1)}
+  .btn,.nav-links a.btn{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--warm);color:var(--fg);padding:11px 20px 11px 22px;border-radius:999px;
+    font-size:14px;font-weight:500;transition:background .22s var(--ease), transform .22s var(--ease), box-shadow .22s var(--ease);
+    border:1px solid var(--warm);
+  }
+  .btn:hover,.nav-links a.btn:hover{background:var(--warm-h);border-color:var(--warm-h);color:var(--fg);transform:translateY(-2px);box-shadow:0 10px 24px rgba(27,94,99,.3)}
+  .btn .kbd{background:rgba(28,26,23,.14);color:var(--fg);padding:2px 8px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;font-weight:500}
+  .btn.lg{padding:18px 28px;font-size:15px;gap:14px}
+  .btn.warm{background:var(--warm);border-color:var(--warm);color:#1C1A17}
+  .btn.warm:hover{background:var(--warm-h);border-color:var(--warm-h);color:#1C1A17;box-shadow:0 12px 30px rgba(27,94,99,.32)}
+
+  /* ===== HERO ===== */
+  section.hero{position:relative;padding:100px 0 120px;overflow:hidden;text-align:center}
+  .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(27,94,99,.06), transparent 55%),
+      radial-gradient(rgba(27,94,99,.18) 1px, transparent 1.2px);
+    background-size: auto, 26px 26px;
+    background-position: center, center;
+    mask-image: radial-gradient(ellipse at 50% 50%, #000 40%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 40%, transparent 78%)}
+  .hero-stack{max-width:1100px;margin:0 auto;padding:0 32px;display:flex;flex-direction:column;align-items:center}
+  .hero-mode{position:relative;z-index:2}
+  .hero-mode:not(.on){
+    position:absolute;left:0;right:0;top:100px;
+    opacity:0;pointer-events:none;transform:translateY(8px);
+    transition:opacity .35s var(--ease), transform .4s var(--ease);
+  }
+  .hero-mode.on{opacity:1;transform:translateY(0);transition:opacity .45s var(--ease) .1s, transform .5s var(--ease) .1s}
+  .eyebrow{display:inline-flex;align-items:center;gap:12px;margin-bottom:48px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(27,94,99,.6);animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(27,94,99,.5)}50%{box-shadow:0 0 0 10px rgba(27,94,99,0)}}
+
+  .hero h1{
+    font-family:'Instrument Serif','Fraunces',serif;font-style:normal;font-weight:400;
+    font-size:clamp(44px,7.4vw,112px);line-height:1;letter-spacing:-0.025em;
+    margin:0 0 56px;color:var(--fg);max-width:16ch;
+  }
+  .hero h1 .ital{font-style:italic;font-weight:400}
+  .hero h1 .warm{color:var(--teal);font-style:italic}
+  .hero h1 .punct{color:var(--warm)}
+  .hero h1 .l{display:block;position:relative;opacity:0;transform:translateY(16px);animation:rise 1s var(--ease) forwards}
+  .hero h1 .l1{animation-delay:.1s}
+  .hero h1 .l2{animation-delay:.22s}
+  .hero h1 .l3{animation-delay:.34s}
+  .hero h1 .warm{color:var(--teal);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:600}
+  .hero h1 .outline{-webkit-text-stroke:2px var(--fg);color:transparent;font-weight:300}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+  .hero-right{position:relative}
+  .hero-cta-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:60px}
+  .hero-avail{font-size:14px;color:var(--dim)}
+  .hero-avail a{color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair)}
+  .hero-avail a:hover{text-decoration-color:var(--teal);color:var(--teal)}
+
+  /* Floating product mockup */
+  .hero-mock{
+    position:relative;background:#17150F;border-radius:14px;overflow:hidden;
+    box-shadow:0 40px 100px rgba(28,26,23,.35),0 10px 30px rgba(28,26,23,.2);
+    transform:perspective(2000px) rotateY(-6deg) rotateX(3deg);
+    animation:mockFloat 7s ease-in-out infinite;
+  }
+  @keyframes mockFloat{0%,100%{transform:perspective(2000px) rotateY(-6deg) rotateX(3deg) translateY(0)}50%{transform:perspective(2000px) rotateY(-6deg) rotateX(3deg) translateY(-8px)}}
+  .hero-mock .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#1E1B14;border-bottom:1px solid #2A2724}
+  .hero-mock .bar .dots{display:flex;gap:6px}
+  .hero-mock .bar .dots i{width:10px;height:10px;border-radius:50%;background:#2A2724}
+  .hero-mock .bar .dots i:nth-child(1){background:#C94444}
+  .hero-mock .bar .dots i:nth-child(2){background:#D9A458}
+  .hero-mock .bar .dots i:nth-child(3){background:#4A9472}
+  .hero-mock .bar .title{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#8F8577;letter-spacing:.08em}
+  .hero-mock .body{padding:24px 26px 70px;min-height:260px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.75;color:#D4C9B5;position:relative}
+  .hero-mock .body .ln{display:flex;gap:16px}
+  .hero-mock .body .ln .no{color:#4A4541;width:12px;text-align:right;user-select:none}
+  .hero-mock .body .ln .c{color:#5F5950;font-style:italic}
+  .hero-mock .body .ln .k{color:#A47FB0}
+  .hero-mock .body .ln .s{color:#D9A458}
+  .hero-mock .body .ln .fn{color:#D4C784}
+  .hero-mock .body .ln .b{color:#8DC3A6}
+  .hero-mock .body .typed{color:#E8E1D0;background:rgba(27,94,99,.18);border-left:2px solid var(--teal);padding:2px 6px;margin-left:-6px}
+  .hero-mock .body .caret-live{display:inline-block;width:2px;height:1.1em;background:var(--teal);vertical-align:text-bottom;animation:blink 1s step-end infinite;margin-left:1px}
+  .hero-mock .hud-pill{
+    position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+    background:rgba(13,10,6,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:#FEFAF0;border-radius:999px;padding:10px 18px;
+    display:flex;align-items:center;gap:12px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);
+    white-space:nowrap;
+  }
+  .hero-mock .hud-pill .wbars{display:flex;align-items:center;gap:2px;height:16px}
+  .hero-mock .hud-pill .wbars i{display:block;width:2px;background:#FEFAF0;border-radius:1px;animation:sb 1s ease-in-out infinite}
+  .hero-mock .hud-pill .wbars i:nth-child(1){height:5px}
+  .hero-mock .hud-pill .wbars i:nth-child(2){height:9px;animation-delay:.08s}
+  .hero-mock .hud-pill .wbars i:nth-child(3){height:13px;animation-delay:.16s}
+  .hero-mock .hud-pill .wbars i:nth-child(4){height:9px;animation-delay:.24s}
+  .hero-mock .hud-pill .wbars i:nth-child(5){height:14px;animation-delay:.32s}
+  .hero-mock .hud-pill .wbars i:nth-child(6){height:7px;animation-delay:.40s}
+  .hero-mock .hud-pill .wbars i:nth-child(7){height:11px;animation-delay:.48s}
+  .hero-mock .hud-pill .wbars i:nth-child(8){height:5px;animation-delay:.56s}
+  .hero-mock .hud-pill .kcap{padding-left:8px;border-left:1px solid rgba(255,255,255,.14);color:#C5BDAC}
+
+  /* Floating sticker badges around the mockup */
+  .hero-sticker{
+    position:absolute;z-index:3;
+    background:var(--bg-raised);border:1px solid var(--hair);border-radius:14px;
+    padding:14px 18px;box-shadow:0 10px 30px rgba(28,26,23,.1);
+    pointer-events:none;
+  }
+  .hero-sticker.s1{top:-16px;left:-28px;transform:rotate(-5deg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:17px;color:var(--fg);max-width:180px;line-height:1.3}
+  .hero-sticker.s1 em{color:var(--teal);font-style:italic}
+  .hero-sticker.s2{bottom:-14px;right:-20px;transform:rotate(4deg);display:flex;align-items:center;gap:10px}
+  .hero-sticker.s2 .d{width:8px;height:8px;border-radius:50%;background:#8DC3A6;animation:recpulse 2s ease-in-out infinite}
+  .hero-sticker.s2 .t{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--fg);font-weight:500}
+
+  @media(max-width:1000px){
+    .hero-grid{grid-template-columns:1fr;gap:48px}
+    .hero-mock{transform:none;animation:none;max-width:560px;margin:0 auto}
+    .hero-sticker{display:none}
+  }
+
+  .hero-sub{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:400;font-size:clamp(20px,2.2vw,26px);line-height:1.4;color:var(--fg);margin-bottom:28px;max-width:28ch}
+  .hero-sub em{color:var(--teal);font-style:italic}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:22px}
+  .hero-meta{display:grid;grid-template-columns:auto 1fr;gap:12px 22px;padding-top:22px;border-top:1px solid var(--hair);font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+  .hero-meta strong{color:var(--fg);font-weight:500}
+
+  /* Live waveform — the "signature" moment. SVG animates. */
+  .wave-strip{margin-top:60px;position:relative;z-index:2}
+  .wave-strip .band{
+    background:var(--teal-ink);color:var(--bg);border-radius:20px;
+    padding:22px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+    box-shadow:0 20px 50px rgba(13,63,66,.18);
+  }
+  .wave-strip .key{
+    display:inline-flex;align-items:center;gap:10px;
+    background:rgba(244,239,230,.08);padding:8px 14px;border-radius:999px;
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E8E1D0;
+    border:1px solid rgba(244,239,230,.14);
+  }
+  .wave-strip .key .kbd{background:var(--bg);color:var(--fg);padding:3px 9px;border-radius:5px;font-weight:500}
+  .wave-strip .bars{display:flex;align-items:center;gap:3px;flex:1;min-width:200px;height:48px}
+  .wave-strip .bars i{display:block;width:3px;background:var(--warm);border-radius:2px;animation:bar 1.4s ease-in-out infinite}
+  .wave-strip .txt{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:17px;color:#E8E1D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wave-strip .txt .caret{display:inline-block;width:2px;height:1em;background:var(--warm);vertical-align:text-bottom;margin-left:2px;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+  /* ===== SEAM / Carousel ===== */
+  section.seam{
+    background:var(--fg);color:var(--bg);
+    padding:120px 0;position:relative;overflow:hidden;
+  }
+  section.seam::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      radial-gradient(circle at 18% 40%,rgba(217,164,88,.08),transparent 40%),
+      radial-gradient(circle at 82% 60%,rgba(27,94,99,.1),transparent 40%);
+  }
+  .seam-eyebrow{color:#C5BDAC;margin-bottom:40px;display:block;text-align:center}
+  .seam-wrap{position:relative;z-index:2}
+  .seam-grid{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:56px;align-items:center;min-height:260px;
+    position:relative;
+  }
+
+  /* Left side — SPOKEN */
+  .seam-side{display:flex;flex-direction:column;gap:16px}
+  .seam-side.left{align-items:flex-end;text-align:right}
+  .seam-side.right{align-items:flex-start;text-align:left}
+  .seam-label{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;
+    color:#8F8577;padding:6px 12px;border-radius:999px;border:1px solid #2A2724;background:#17150F;
+  }
+  .seam-label .mic-bars{display:inline-flex;align-items:center;gap:2px;height:10px}
+  .seam-label .mic-bars i{display:block;width:2px;background:var(--warm);border-radius:1px;animation:sb 1s ease-in-out infinite}
+  .seam-label .mic-bars i:nth-child(1){height:4px}
+  .seam-label .mic-bars i:nth-child(2){height:8px;animation-delay:.1s}
+  .seam-label .mic-bars i:nth-child(3){height:6px;animation-delay:.2s}
+  .seam-label .mic-bars i:nth-child(4){height:10px;animation-delay:.3s}
+  .seam-label .caret-blink{display:inline-block;width:1.5px;height:9px;background:#8DC3A6;animation:blink 1s step-end infinite}
+
+  .seam-spoken,.seam-written{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:400;font-size:clamp(28px,4.4vw,56px);line-height:1.15;letter-spacing:-0.02em;transition:opacity .5s var(--ease)}
+  .seam-spoken{color:#8A7F6B}
+  .seam-spoken::before{content:"\201C";opacity:.3;margin-right:.05em}
+  .seam-spoken::after{content:"\201D";opacity:.3;margin-left:.05em}
+  .seam-written{color:var(--bg);font-style:normal;font-family:'Inter',sans-serif;font-weight:500}
+
+  /* Center — arrow + status chip */
+  .seam-center{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .seam-arrow{width:160px;height:28px}
+  .seam-arrow .line{stroke:var(--warm);stroke-width:2;fill:none;stroke-dasharray:144;stroke-dashoffset:144}
+  .seam-arrow .head{fill:var(--warm);opacity:0}
+  .seam-grid.drawing .seam-arrow .line{animation:draw 1s var(--ease) forwards}
+  .seam-grid.drawing .seam-arrow .head{animation:hin .3s var(--ease) .8s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes hin{to{opacity:1}}
+  .seam-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:#C5BDAC;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid #2A2724;
+    opacity:0;animation:chipIn .5s var(--ease) 1.1s forwards;
+  }
+  .seam-chip .live{width:5px;height:5px;border-radius:50%;background:#8DC3A6;box-shadow:0 0 0 0 rgba(141,195,166,.6);animation:recpulse 1.8s ease-in-out infinite}
+  .seam-grid:not(.drawing) .seam-chip{opacity:0;animation:none}
+  @keyframes chipIn{to{opacity:1}}
+
+  .seam-dots{display:flex;gap:10px;justify-content:center;margin-top:72px;align-items:center}
+  .seam-dots i{width:6px;height:6px;border-radius:50%;background:#3A3732;transition:background .3s, transform .3s, width .3s}
+  .seam-dots i.on{background:var(--warm);transform:scale(1.2);width:20px;border-radius:999px}
+
+  /* Meta row under the carousel */
+  .seam-meta{
+    margin-top:28px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6A6054;
+  }
+  .seam-meta b{color:var(--bg);font-weight:500}
+
+  @media(max-width:800px){
+    .seam-grid{grid-template-columns:1fr;gap:28px}
+    .seam-side.left,.seam-side.right{align-items:flex-start;text-align:left}
+    .seam-arrow{transform:rotate(90deg);width:60px;height:14px}
+  }
+
+  /* Big marquee banner between sections */
+  .marquee{
+    padding:36px 0;background:var(--bg);overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  }
+  .marquee-track{display:flex;gap:64px;white-space:nowrap;animation:tick 36s linear infinite;align-items:center}
+  .marquee-track span{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(32px,5vw,64px);color:var(--fg);letter-spacing:-0.02em}
+  .marquee-track em{color:var(--teal);font-style:italic;font-weight:600}
+  .marquee-track .sep{color:var(--teal);font-size:28px;opacity:.5}
+
+  /* ===== SCENES (photo mockups) ===== */
+  section.scenes{padding:140px 0 100px}
+  .scenes-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px;gap:40px;flex-wrap:wrap}
+  .scenes-head h2{font-size:clamp(44px,6vw,80px);line-height:.95;max-width:12ch}
+  .scenes-head h2 em{color:var(--teal);font-style:italic}
+  .scenes-head p{color:var(--dim);max-width:360px;font-size:15px}
+  .scene-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .scene{
+    position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;
+    box-shadow:0 20px 50px rgba(28,26,23,.12);
+    background:#2A2017;isolation:isolate;
+  }
+  .scene .photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.85) contrast(.95)}
+  .scene .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 35%,rgba(0,0,0,.35) 100%)}
+  .scene .app-icon{
+    position:absolute;top:28px;left:50%;transform:translateX(-50%);z-index:2;
+    width:36px;height:36px;color:#fff;opacity:.95;
+  }
+  .scene .bubble{
+    position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:3;
+    background:#FFFFFF;border-radius:14px;padding:18px 20px 14px;
+    box-shadow:0 20px 40px rgba(0,0,0,.18);font-size:14.5px;line-height:1.5;color:#1B1D21;
+  }
+  .scene .bubble.compose{padding:16px 16px 10px}
+  .scene .bubble .msg{font-size:14.5px;color:#1B1D21}
+  .scene .bubble .toolbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #EAEAEA;color:#86888E;font-size:14px}
+  .scene .bubble .toolbar .send{margin-left:auto;color:#1D9BD1;font-weight:600}
+  .scene .bubble .toolbar svg{display:block}
+  /* VS Code variant */
+  .scene.code .bubble{background:#1E1E1E;color:#D4D4D4;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;padding:16px 20px}
+  .scene.code .bubble .ln{display:flex;gap:16px}
+  .scene.code .bubble .ln .no{color:#555;user-select:none}
+  .scene.code .bubble .ln .k{color:#C586C0}
+  .scene.code .bubble .ln .s{color:#CE9178}
+  .scene.code .bubble .ln .fn{color:#DCDCAA}
+  .scene.code .bubble .ln .c{color:#6A9955;font-style:italic}
+  .scene .hud-pill{
+    position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;
+    background:#1A1A1A;color:#fff;border-radius:999px;
+    padding:9px 18px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 10px 24px rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .scene .hud-pill .mic{width:14px;height:14px;color:var(--warm)}
+  .scene .hud-pill .wbars{display:flex;align-items:center;gap:2px;height:18px}
+  .scene .hud-pill .wbars i{display:block;width:2px;background:#fff;border-radius:1px;animation:sb 1s ease-in-out infinite}
+  .scene .hud-pill .wbars i:nth-child(1){height:5px;animation-delay:0s}
+  .scene .hud-pill .wbars i:nth-child(2){height:9px;animation-delay:.08s}
+  .scene .hud-pill .wbars i:nth-child(3){height:13px;animation-delay:.16s}
+  .scene .hud-pill .wbars i:nth-child(4){height:9px;animation-delay:.24s}
+  .scene .hud-pill .wbars i:nth-child(5){height:14px;animation-delay:.32s}
+  .scene .hud-pill .wbars i:nth-child(6){height:7px;animation-delay:.40s}
+  .scene .hud-pill .wbars i:nth-child(7){height:11px;animation-delay:.48s}
+  .scene .hud-pill .wbars i:nth-child(8){height:5px;animation-delay:.56s}
+  .scene .hud-pill .wbars i:nth-child(9){height:9px;animation-delay:.64s}
+  .scene .hud-pill .wbars i:nth-child(10){height:6px;animation-delay:.72s}
+  .scene .hud-pill .kcap{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#C5BDAC;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}
+  @keyframes sb{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.2)}}
+  .scene .label{
+    position:absolute;top:22px;left:22px;z-index:3;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.75);
+    background:rgba(0,0,0,.28);backdrop-filter:blur(6px);padding:5px 10px;border-radius:999px;
+  }
+  @media(max-width:900px){
+    .scene-grid{grid-template-columns:1fr;gap:16px}
+    .scene{aspect-ratio:4/5}
+  }
+
+  /* ===== CINEMATIC (Wispr-style editorial photo + floating transcript) ===== */
+  section.cinematic{
+    position:relative;overflow:hidden;color:var(--bg);
+    background:#13100C;isolation:isolate;
+    margin:0;border-radius:56px;
+  }
+  section.cinematic::before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background-image:
+      linear-gradient(90deg,rgba(26,20,14,.38) 0%,rgba(26,20,14,.08) 50%,rgba(26,20,14,.22) 100%),
+      url('meetings.webp');
+    background-size:cover, cover;
+    background-position:center;
+    filter:saturate(1.15) contrast(1.06) brightness(1.08);
+    animation:slowzoom 24s ease-in-out infinite alternate;
+  }
+  @keyframes slowzoom{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+  section.cinematic::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 30% 55%,transparent 0%,rgba(26,20,14,.18) 85%);
+  }
+
+  .cin-grid{
+    position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:160px 32px 160px 120px;
+    display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;
+  }
+  @media(max-width:1200px){.cin-grid{padding-left:64px}}
+  @media(max-width:900px){.cin-grid{padding-left:20px !important}}
+  .cin-left .mlbl{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    color:#FFFFFF;margin-bottom:28px;display:inline-flex;align-items:center;gap:12px;opacity:.9;
+  }
+  .cin-left .mlbl::before{content:"";width:28px;height:1px;background:#FFFFFF;opacity:.9}
+  .cin-left h2{
+    font-family:'Instrument Serif','Fraunces',serif;font-weight:400;font-style:normal;color:#FFFFFF;
+    font-size:clamp(56px,8vw,128px);line-height:.92;letter-spacing:-0.03em;margin-bottom:36px;
+    text-shadow:0 2px 24px rgba(0,0,0,.25);
+  }
+  .cin-left h2 em{
+    font-style:italic;font-weight:400;color:#FFFFFF;
+    display:block;padding-left:1em;
+  }
+  .cin-left p{
+    color:#FFFFFF;font-size:17px;line-height:1.7;max-width:46ch;margin-bottom:32px;
+    text-shadow:0 1px 12px rgba(0,0,0,.3);
+  }
+  .cin-left .cin-cta{
+    display:inline-flex;align-items:center;gap:12px;padding:16px 26px;
+    background:var(--warm);color:var(--fg);border-radius:999px;font-weight:500;font-size:15px;
+    transition:background .22s,transform .22s,box-shadow .22s;
+    box-shadow:0 10px 30px rgba(27,94,99,.4);
+  }
+  .cin-left .cin-cta:hover{background:var(--warm-h);transform:translateY(-2px);box-shadow:0 14px 36px rgba(27,94,99,.5);color:var(--fg)}
+  .cin-left .cin-sub{display:block;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#FFFFFF;opacity:.85}
+
+  /* Floating transcript mockup */
+  .transcript{
+    background:var(--raised);border-radius:28px;padding:28px 28px 20px;
+    box-shadow:0 40px 80px rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.2);
+    max-width:460px;margin-left:auto;position:relative;
+    transform:perspective(1800px) rotateY(-4deg) rotateX(2deg);
+    animation:float 6s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:perspective(1800px) rotateY(-4deg) rotateX(2deg) translateY(0)}50%{transform:perspective(1800px) rotateY(-4deg) rotateX(2deg) translateY(-8px)}}
+  .ts-tabs{display:flex;gap:4px;font-family:'Inter',sans-serif;font-size:13px;margin-bottom:22px;color:var(--dim);font-weight:500}
+  .ts-tabs .tab{padding:6px 2px;position:relative}
+  .ts-tabs .tab.on{color:var(--fg)}
+  .ts-tabs .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--teal)}
+  .ts-tabs .tab.plus{margin-left:auto;color:var(--teal)}
+  .ts-feed{display:flex;flex-direction:column;gap:18px;max-height:440px;overflow:hidden;position:relative}
+  .ts-speaker{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+  .ts-speaker.s1{color:var(--teal)}
+  .ts-speaker.s2{color:var(--warm)}
+  .ts-speaker.s3{color:#A47FB0}
+  .ts-bubble{
+    background:var(--bg);border-radius:14px;padding:10px 14px;font-size:13.5px;color:var(--fg);line-height:1.5;
+    opacity:0;transform:translateY(8px);animation:tsIn .5s var(--ease) forwards;
+  }
+  .ts-msg:nth-child(1) .ts-bubble{animation-delay:.1s}
+  .ts-msg:nth-child(2) .ts-bubble{animation-delay:.3s}
+  .ts-msg:nth-child(3) .ts-bubble{animation-delay:.5s}
+  .ts-msg:nth-child(4) .ts-bubble{animation-delay:.7s}
+  .ts-msg:nth-child(5) .ts-bubble{animation-delay:.9s}
+  @keyframes tsIn{to{opacity:1;transform:translateY(0)}}
+  .ts-foot{
+    display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hair);
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg);
+  }
+  .ts-foot .wbars{display:flex;align-items:center;gap:2px;height:14px}
+  .ts-foot .wbars i{display:block;width:2px;background:#8DC3A6;border-radius:1px;animation:sb 1s ease-in-out infinite}
+  .ts-foot .wbars i:nth-child(1){height:5px}
+  .ts-foot .wbars i:nth-child(2){height:9px;animation-delay:.08s}
+  .ts-foot .wbars i:nth-child(3){height:12px;animation-delay:.16s}
+  .ts-foot .wbars i:nth-child(4){height:9px;animation-delay:.24s}
+  .ts-foot .wbars i:nth-child(5){height:13px;animation-delay:.32s}
+  .ts-foot .wbars i:nth-child(6){height:7px;animation-delay:.40s}
+  .ts-foot .time{color:#8DC3A6;font-weight:500}
+  .ts-foot .rec{display:inline-flex;align-items:center;gap:6px;color:#8DC3A6}
+  .ts-foot .rec::before{content:"";width:6px;height:6px;border-radius:50%;background:#8DC3A6;animation:recpulse 1.4s ease-in-out infinite}
+  @keyframes recpulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .ts-foot .stop{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--fg);display:flex;align-items:center;justify-content:center}
+  .ts-foot .stop i{display:block;width:10px;height:10px;background:var(--bg);border-radius:2px}
+
+  @media(max-width:900px){
+    .cin-grid{grid-template-columns:1fr;gap:40px;padding:80px 20px}
+    .transcript{max-width:100%;transform:none;animation:none}
+    .cin-left h2 em{padding-left:0}
+  }
+
+  /* ===== SHOWCASE (Wispr-style product features) ===== */
+  section.showcase{padding:140px 0 100px}
+  .sc-eyebrow{text-align:center;display:block;margin-bottom:24px}
+  .sc{display:grid;grid-template-columns:1fr;gap:160px;margin-top:80px}
+  .sc-row{display:grid;grid-template-columns:1fr 1.15fr;gap:72px;align-items:center;max-width:1240px;margin:0 auto;padding:0 32px}
+  .sc-row.reverse{grid-template-columns:1.15fr 1fr}
+  .sc-row.reverse .sc-text{order:2}
+  .sc-row.reverse .sc-mock{order:1}
+  .sc-text .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);margin-bottom:24px;display:inline-flex;align-items:center;gap:10px}
+  .sc-text .lbl::before{content:"";width:28px;height:1px;background:var(--teal)}
+  .sc-text h3{font-size:clamp(36px,4.6vw,64px);line-height:1;letter-spacing:-0.03em;margin-bottom:24px;max-width:14ch}
+  .sc-text h3 em{color:var(--teal);font-style:italic}
+  .sc-text p{color:var(--dim);font-size:16.5px;line-height:1.7;max-width:46ch}
+  .sc-text p + p{margin-top:14px}
+  .sc-text .meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;padding-top:24px;border-top:1px solid var(--hair);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .sc-text .meta strong{color:var(--fg);font-weight:500}
+
+  /* Meeting-note mockup */
+  .mock-note{
+    background:var(--raised);border:1px solid var(--hair);border-radius:16px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(28,26,23,.12),0 2px 8px rgba(28,26,23,.06);
+    transform:perspective(1600px) rotateY(-2deg);
+  }
+  .sc-row.reverse .mock-note{transform:perspective(1600px) rotateY(2deg)}
+  .mn-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--hair);background:#F7F2E8}
+  .mn-bar .dots{display:flex;gap:6px}
+  .mn-bar .dots i{width:10px;height:10px;border-radius:50%;background:var(--hair)}
+  .mn-bar .dots i:nth-child(1){background:#D7A99A}
+  .mn-bar .dots i:nth-child(2){background:#D9C58A}
+  .mn-bar .dots i:nth-child(3){background:#A4C09A}
+  .mn-bar .path{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:.08em}
+  .mn-tabs{display:flex;gap:4px;padding:16px 24px 0;border-bottom:1px solid var(--hair);background:var(--raised)}
+  .mn-tabs button{
+    padding:10px 16px;background:transparent;font-family:'Inter',sans-serif;font-size:13px;color:var(--dim);
+    border-radius:6px 6px 0 0;position:relative;font-weight:500;cursor:default;
+  }
+  .mn-tabs button.on{color:var(--fg);background:var(--bg)}
+  .mn-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--teal)}
+  .mn-body{padding:28px 32px 32px;background:var(--raised);min-height:380px}
+  .mn-meta{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .mn-meta .date{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:20px;color:var(--fg);letter-spacing:-0.01em}
+  .mn-meta .time{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:5px 10px;background:var(--bg);border-radius:999px;border:1px solid var(--hair)}
+  .mn-meta .dur{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+  .mn-title{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:28px;letter-spacing:-0.02em;color:var(--fg);margin-bottom:22px;line-height:1.1}
+  .mn-section{margin-bottom:22px}
+  .mn-section h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);font-weight:500;margin-bottom:12px}
+  .mn-section p{font-size:14px;line-height:1.65;color:var(--fg);margin-bottom:8px}
+  .mn-section ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .mn-section li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--fg)}
+  .mn-section li .ck{width:16px;height:16px;border:1.5px solid var(--teal);border-radius:4px;flex-shrink:0;margin-top:2px;position:relative;background:rgba(27,94,99,.06)}
+  .mn-section li .ck::after{content:"";position:absolute;left:3px;top:0;width:5px;height:9px;border-right:1.5px solid var(--teal);border-bottom:1.5px solid var(--teal);transform:rotate(45deg)}
+  .mn-section li .who{color:var(--warm);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;margin-right:6px}
+
+  /* File-browser mockup */
+  .mock-files{
+    background:var(--raised);border:1px solid var(--hair);border-radius:16px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(28,26,23,.12),0 2px 8px rgba(28,26,23,.06);
+    display:grid;grid-template-columns:200px 1fr;min-height:420px;
+  }
+  .mf-side{background:#F0E9DA;border-right:1px solid var(--hair);padding:18px 14px;font-family:'Inter',sans-serif;font-size:13px}
+  .mf-side .sl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;color:var(--dim);margin-bottom:2px;cursor:default}
+  .mf-side .sl.on{background:rgba(27,94,99,.08);color:var(--teal);font-weight:500}
+  .mf-side .sl svg{width:14px;height:14px;flex-shrink:0}
+  .mf-side .sh{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:14px 10px 8px;font-weight:500}
+  .mf-main{padding:20px 24px}
+  .mf-main .mfh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .mf-main .mfh .mfpath{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+  .mf-main .mfh .mfpath strong{color:var(--fg);font-weight:500}
+  .mf-main .mfh .mfcount{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .mf-list{display:flex;flex-direction:column;gap:1px;border-top:1px solid var(--hair)}
+  .mf-list .mfr{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;padding:11px 8px;align-items:center;border-bottom:1px solid var(--hair);transition:background .15s;cursor:default}
+  .mf-list .mfr:hover{background:var(--bg)}
+  .mf-list .mfr .micon{color:var(--teal)}
+  .mf-list .mfr .mname{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--fg)}
+  .mf-list .mfr .mtag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--warm);padding:3px 8px;background:rgba(27,94,99,.1);border-radius:4px}
+  .mf-list .mfr .msize{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+
+  /* Settings/JSON mockup */
+  .mock-json{
+    background:#1F1D1A;border-radius:16px;overflow:hidden;color:#C5BDAC;
+    box-shadow:0 30px 70px rgba(28,26,23,.2);min-height:420px;
+  }
+  .mj-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #2A2724;background:#17150F}
+  .mj-bar .dots{display:flex;gap:6px}
+  .mj-bar .dots i{width:10px;height:10px;border-radius:50%;background:#2A2724}
+  .mj-bar .path{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6A6054;letter-spacing:.08em}
+  .mj-tabs{display:flex;gap:0;padding:0 14px;border-bottom:1px solid #2A2724;background:#17150F}
+  .mj-tabs .t{padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6A6054;border-right:1px solid #2A2724;letter-spacing:.06em}
+  .mj-tabs .t.on{background:#1F1D1A;color:var(--warm);border-bottom:2px solid var(--warm);margin-bottom:-1px}
+  .mj-body{padding:24px 28px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.95;color:#C5BDAC}
+  .mj-body .ln{display:grid;grid-template-columns:28px 1fr;gap:16px}
+  .mj-body .ln .no{color:#4A4541;user-select:none;text-align:right}
+  .mj-body .k{color:#8DA7CF}
+  .mj-body .s{color:#D9A458}
+  .mj-body .n{color:#B5CEA8}
+  .mj-body .c{color:#5F5950;font-style:italic}
+  .mj-body .b{color:#8DC3A6}
+  .mj-body .p{color:#D5A8E0}
+
+  @media(max-width:1000px){
+    .sc{gap:100px}
+    .sc-row,.sc-row.reverse{grid-template-columns:1fr;gap:36px}
+    .sc-row.reverse .sc-text,.sc-row.reverse .sc-mock{order:0}
+    .mock-note,.sc-row.reverse .mock-note{transform:none}
+    .mock-files{grid-template-columns:1fr;min-height:0}
+    .mf-side{display:none}
+  }
+
+  /* ===== DEMO (fake Notepad) ===== */
+  section.demo{padding:140px 0;position:relative}
+  .demo-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:32px;flex-wrap:wrap}
+  .demo-head h2{font-size:clamp(44px,6vw,80px);line-height:1}
+  .demo-head p{color:var(--dim);max-width:360px;font-size:15px}
+  .window{
+    background:var(--raised);border:1px solid var(--hair);border-radius:14px;
+    box-shadow:0 30px 80px rgba(28,26,23,.14), 0 2px 10px rgba(28,26,23,.06);
+    overflow:visible;position:relative;cursor:pointer;
+    transform:perspective(1400px) rotateX(1deg);
+  }
+  .win-bar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--hair);background:#F7F2E8;border-radius:14px 14px 0 0}
+  .win-bar .dots{display:flex;gap:7px}
+  .win-bar .dots i{width:11px;height:11px;border-radius:50%;background:var(--hair)}
+  .win-bar .dots i:nth-child(1){background:#D7A99A}
+  .win-bar .dots i:nth-child(2){background:#D9C58A}
+  .win-bar .dots i:nth-child(3){background:#A4C09A}
+  .win-bar .title{flex:1;text-align:center;font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:14px;color:var(--dim)}
+  .win-body{padding:48px 56px;min-height:320px;font-size:19px;line-height:1.7;color:var(--fg);position:relative;background:var(--raised);border-radius:0 0 14px 14px}
+  .win-body .caret{display:inline-block;width:2px;height:1.2em;background:var(--teal);vertical-align:text-bottom;animation:blink 1s step-end infinite;margin-left:1px}
+  .win-body .hint{position:absolute;right:28px;bottom:22px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .hud{
+    position:absolute;left:50%;bottom:-24px;transform:translate(-50%,0) scale(.9);
+    background:var(--teal);color:var(--bg);
+    padding:12px 22px;border-radius:999px;display:flex;align-items:center;gap:12px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    opacity:0;transition:opacity .3s var(--ease), transform .3s var(--ease);
+    box-shadow:0 14px 36px rgba(27,94,99,.36);z-index:5;
+  }
+  .hud.on{opacity:1;transform:translate(-50%,0) scale(1)}
+  .hud .hb{display:flex;gap:3px;align-items:center}
+  .hud .hb i{width:2px;background:var(--bg);display:block;border-radius:2px;animation:hb .6s ease-in-out infinite}
+  .hud .hb i:nth-child(1){height:8px}
+  .hud .hb i:nth-child(2){height:14px;animation-delay:.1s}
+  .hud .hb i:nth-child(3){height:18px;animation-delay:.2s}
+  .hud .hb i:nth-child(4){height:14px;animation-delay:.3s}
+  .hud .hb i:nth-child(5){height:8px;animation-delay:.4s}
+  @keyframes hb{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.3)}}
+
+  /* ===== FEATURE BENTO ===== */
+  section.features{padding:140px 0}
+  .feat-head{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;margin-bottom:56px}
+  .feat-head h2{font-size:clamp(44px,6vw,88px);line-height:1}
+  .feat-head p{color:var(--dim);max-width:380px;font-size:15px;padding-bottom:12px}
+
+  .bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(180px,auto);gap:16px}
+  .cell{
+    background:var(--raised);border:1px solid var(--hair);border-radius:16px;
+    padding:28px 30px;position:relative;overflow:hidden;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+  }
+  .cell:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(28,26,23,.09);border-color:var(--fg)}
+  .cell .n{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.24em;color:var(--teal);font-weight:500}
+  .cell h3{font-size:28px;line-height:1.05;letter-spacing:-0.02em;font-weight:500}
+  .cell p{color:var(--dim);font-size:14px;line-height:1.55}
+  .cell .corner{position:absolute;right:18px;top:18px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+  .cell .corner::before{content:"→";display:inline-block;transform:translateX(-4px);transition:transform .3s}
+  .cell:hover .corner::before{transform:translateX(0)}
+
+  .c-dict{grid-column:span 7;grid-row:span 2;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .c-dict .n{color:var(--warm)}
+  .c-dict h3{color:var(--bg);font-size:52px;line-height:1}
+  .c-dict p{color:#C5BDAC;max-width:48ch;font-size:15px}
+  .c-dict .corner{color:#C5BDAC}
+  .c-dict .inline-ex{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#C5BDAC}
+  .c-dict .inline-ex strong{color:var(--warm);font-weight:500}
+
+  .c-snip{grid-column:span 5;grid-row:span 1}
+  .c-xform{grid-column:span 5;grid-row:span 1;background:var(--teal);color:var(--bg);border-color:var(--teal)}
+  .c-xform .n{color:var(--warm)}
+  .c-xform h3{color:var(--bg)}
+  .c-xform p{color:#CDDFE0}
+  .c-xform .corner{color:#CDDFE0}
+
+  .c-ctx{grid-column:span 4;grid-row:span 1}
+  .c-meet{grid-column:span 4;grid-row:span 1}
+  .c-fast{grid-column:span 4;grid-row:span 1;background:var(--warm);color:var(--fg);border-color:var(--warm)}
+  .c-fast .n{color:var(--fg)}
+  .c-fast p{color:#5C4620}
+  .c-fast h3 .ms{font-family:'JetBrains Mono',monospace;font-style:normal;font-weight:400;font-size:.6em;letter-spacing:.04em;margin-left:6px}
+
+  /* ===== COMPARE ===== */
+  section.compare{padding:140px 0 160px;position:relative}
+  .cmp-top{display:grid;grid-template-columns:1fr 1fr;gap:72px;max-width:1200px;margin:0 auto 72px;padding:0 32px;align-items:end}
+  .cmp-top h2{color:var(--bg);font-size:clamp(44px,6vw,88px);line-height:.95}
+  .cmp-top h2 em{color:#8CBCC0;font-style:italic}
+  .cmp-top .intro{color:#8F8577;font-size:15px;max-width:38ch;line-height:1.7;padding-bottom:12px}
+  .cmp-top .intro em{color:var(--bg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+  .cmp-top .micro{color:#C5BDAC}
+
+  .journey{max-width:1240px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1fr;gap:28px;position:relative}
+  .route{
+    background:#201E1B;border:1px solid #2A2724;border-radius:20px;
+    padding:36px 36px;position:relative;overflow:hidden;
+  }
+  .route .tag{
+    display:inline-flex;align-items:center;gap:10px;margin-bottom:28px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;
+  }
+  .route.jot .tag{background:var(--warm);color:var(--fg)}
+  .route.cloud .tag{background:#2A2724;color:#8F8577;border:1px solid #3A3732}
+  .route h3{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(32px,4vw,52px);line-height:1;letter-spacing:-0.02em;color:var(--bg);margin-bottom:8px}
+  .route h3 em{color:#8CBCC0;font-style:italic}
+  .route .sub{color:#8F8577;font-size:14px;max-width:48ch;margin-bottom:36px}
+
+  .nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:center;margin-bottom:28px;position:relative}
+  .nodes .node{
+    display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;
+    padding:14px 8px;
+  }
+  .nodes .node .icon{
+    width:62px;height:62px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:#2A2724;border:1px solid #3A3732;color:#C5BDAC;
+    transition:all .3s var(--ease);
+  }
+  .route.jot .nodes .node .icon{background:rgba(27,94,99,.14);border-color:rgba(27,94,99,.3);color:var(--warm)}
+  .route.jot .nodes .node.live .icon{background:var(--warm);color:var(--fg);box-shadow:0 0 0 6px rgba(27,94,99,.18)}
+  .route.cloud .nodes .node.off .icon{opacity:.35}
+  .nodes .node .label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#C5BDAC;text-align:center;line-height:1.4}
+  .nodes .node .sub{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6A6054;margin-top:2px}
+  .route.jot .nodes .node.live .label{color:var(--warm)}
+
+  .nodes .arrow{display:flex;align-items:center;justify-content:center;position:relative;z-index:1;color:#3A3732;font-size:20px}
+  .route.jot .nodes .arrow{color:var(--warm)}
+  .route.cloud .nodes .arrow{color:#4A4541}
+  .nodes .arrow .dots{display:flex;gap:4px}
+  .nodes .arrow .dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:travel 2s linear infinite}
+  .nodes .arrow .dots i:nth-child(2){animation-delay:.25s}
+  .nodes .arrow .dots i:nth-child(3){animation-delay:.5s}
+  .nodes .arrow .dots i:nth-child(4){animation-delay:.75s}
+  @keyframes travel{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+  .route.jot::after{
+    content:"";position:absolute;right:28px;top:28px;
+    width:12px;height:12px;border-radius:50%;background:#8DC3A6;
+    box-shadow:0 0 0 0 rgba(141,195,166,.6);animation:breathe 2s ease-in-out infinite;
+  }
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:28px;border-top:1px solid #2A2724;margin-top:12px}
+  .metric{display:flex;flex-direction:column;gap:4px}
+  .metric .m-val{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:28px;color:var(--bg);line-height:1;letter-spacing:-0.02em}
+  .route.jot .metric .m-val{color:var(--warm)}
+  .route.cloud .metric .m-val{color:#8F8577}
+  .metric .m-val .u{font-size:14px;color:#6A6054;margin-left:2px;font-family:'JetBrains Mono',monospace;font-style:normal;font-weight:400;letter-spacing:.06em}
+  .metric .m-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6A6054}
+
+  .cmp-verdict{
+    max-width:1240px;margin:56px auto 0;padding:0 32px;text-align:center;
+  }
+  .cmp-verdict p{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(22px,2.6vw,32px);line-height:1.4;color:#C5BDAC;max-width:30ch;margin:0 auto}
+  .cmp-verdict p em{color:#8CBCC0;font-style:italic}
+
+  @media(max-width:900px){
+    .cmp-top{grid-template-columns:1fr;gap:24px}
+    .nodes{grid-template-columns:1fr;gap:16px}
+    .nodes .arrow{transform:rotate(90deg);height:24px}
+    .metrics{grid-template-columns:repeat(2,1fr);gap:20px}
+    .route{padding:28px 24px}
+    .nodes .node .icon{width:48px;height:48px}
+  }
+
+  section.compare{padding:140px 0 160px;position:relative;background:var(--bg)}
+  .cmp-head{max-width:1200px;margin:0 auto 72px;padding:0 32px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end}
+  .cmp-eyebrow{display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);font-weight:500}
+  .cmp-eyebrow::before{content:"";width:28px;height:1px;background:var(--teal)}
+  .cmp-title{font-size:clamp(48px,7vw,104px);line-height:.9;letter-spacing:-0.035em;font-weight:400;margin:0}
+  .cmp-title em{color:var(--teal);font-style:italic}
+  .cmp-sub{color:var(--dim);font-size:16px;line-height:1.7;max-width:36ch;padding-bottom:16px}
+  .cmp-sub strong{color:var(--fg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+
+  /* Receipt-style side-by-side */
+  .receipts{max-width:1200px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1fr 1fr;gap:32px;position:relative}
+  .receipts::after{
+    content:"vs";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
+    font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:28px;color:var(--teal);
+    background:var(--paper);width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);
+    box-shadow:0 8px 24px rgba(28,26,23,.08);
+  }
+  .rc{
+    background:var(--raised);border:1px solid var(--hair);border-radius:20px;
+    padding:44px 40px;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;gap:28px;
+  }
+  .rc.jot{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .rc.jot::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--warm);
+  }
+  .rc.them::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--hair);
+  }
+  .rc-tag{
+    display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;font-weight:500;
+  }
+  .rc.jot .rc-tag{background:var(--warm);color:var(--fg)}
+  .rc.them .rc-tag{background:var(--bg);color:var(--dim);border:1px solid var(--hair)}
+  .rc .rc-name{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:48px;line-height:1;letter-spacing:-0.03em;margin-bottom:4px}
+  .rc.jot .rc-name{color:var(--bg)}
+  .rc .rc-tagline{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:400;font-size:19px;line-height:1.4;max-width:32ch}
+  .rc.jot .rc-tagline{color:#C5BDAC}
+  .rc.them .rc-tagline{color:var(--dim)}
+
+  .rc-list{display:flex;flex-direction:column;gap:0;margin-top:6px}
+  .rc-list .li{
+    display:grid;grid-template-columns:24px 1fr auto;gap:16px;align-items:center;
+    padding:16px 0;border-top:1px solid;font-size:15px;
+  }
+  .rc.jot .rc-list .li{border-color:#2A2724;color:var(--bg)}
+  .rc.them .rc-list .li{border-color:var(--hair);color:var(--fg)}
+  .rc .rc-list .li:last-child{padding-bottom:0}
+  .rc .rc-list .li .mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}
+  .rc.jot .li .mk{background:rgba(141,195,166,.14);color:#8DC3A6}
+  .rc.them .li.yes .mk{background:rgba(141,195,166,.14);color:#4A9472}
+  .rc.them .li.no .mk{background:var(--bg);color:#C4B9A6}
+  .rc .rc-list .li .lbl{line-height:1.3}
+  .rc .rc-list .li .val{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .rc.jot .rc-list .li .val{color:#C5BDAC}
+  .rc.them .rc-list .li .val{color:var(--dim)}
+
+  .rc-foot{
+    margin-top:auto;padding-top:28px;border-top:1px solid;
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  }
+  .rc.jot .rc-foot{border-color:#2A2724}
+  .rc.them .rc-foot{border-color:var(--hair)}
+  .rc-foot .price{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:44px;line-height:1;letter-spacing:-0.03em}
+  .rc.jot .rc-foot .price{color:var(--bg)}
+  .rc.them .rc-foot .price{color:var(--fg)}
+  .rc-foot .per{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .rc.jot .rc-foot .per{color:#8F8577}
+  .rc.them .rc-foot .per{color:var(--dim)}
+
+  .cmp-foot{max-width:1200px;margin:72px auto 0;padding:0 32px;display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:center}
+  .cmp-foot .ln{height:1px;background:var(--hair)}
+  .cmp-foot p{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:20px;color:var(--fg);text-align:center;letter-spacing:-0.01em}
+  .cmp-foot p em{color:var(--teal);font-style:italic}
+
+  @media(max-width:900px){
+    .cmp-head{grid-template-columns:1fr;gap:16px}
+    .receipts{grid-template-columns:1fr;gap:20px}
+    .receipts::after{display:none}
+    .rc{padding:32px 28px}
+    .rc .rc-name{font-size:36px}
+    .cmp-foot{grid-template-columns:1fr}
+    .cmp-foot .ln{display:none}
+  }
+  .scorecard{
+    background:var(--raised);border:1px solid var(--hair);border-radius:24px;
+    padding:0;overflow:hidden;box-shadow:0 30px 80px rgba(28,26,23,.08);
+    max-width:1100px;margin:0 auto;position:relative;
+  }
+  .score-head{
+    display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;
+    background:var(--fg);color:var(--bg);
+  }
+  .score-head .h{padding:28px 20px;text-align:center;border-left:1px solid #2A2724;position:relative}
+  .score-head .h:first-child{text-align:left;padding-left:40px;border-left:0}
+  .score-head .h .name{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:20px;letter-spacing:-0.02em;margin-bottom:4px}
+  .score-head .h .meta{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8F8577}
+  .score-head .h.jot{background:var(--warm);color:var(--fg)}
+  .score-head .h.jot .meta{color:#5C4620}
+  .score-head .h.jot::before{
+    content:"WINS";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+    background:var(--fg);color:var(--warm);font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.3em;padding:4px 10px;border-radius:999px;
+  }
+  .score-row{
+    display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;
+    border-top:1px solid var(--hair);transition:background .2s;
+  }
+  .score-row:hover{background:var(--bg)}
+  .score-row .c{padding:22px 20px;text-align:center;border-left:1px solid var(--hair);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .score-row .c:first-child{text-align:left;padding-left:40px;border-left:0;justify-content:flex-start;gap:12px;color:var(--fg);font-weight:500}
+  .score-row .c:first-child .icn{width:18px;height:18px;color:var(--teal);flex-shrink:0}
+  .score-row .c.jot-c{background:rgba(27,94,99,.06);font-weight:500;color:var(--fg)}
+  .score-row .yes{color:var(--teal);font-size:20px;font-weight:600}
+  .score-row .no{color:#C4B9A6;font-size:18px}
+  .score-row .partial{color:var(--warm);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+  .score-row .txt{font-size:13px;color:var(--dim);font-family:'JetBrains Mono',monospace;letter-spacing:.06em}
+  .score-row .txt.strong{color:var(--fg);font-weight:500}
+  .score-row .price{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:20px}
+  .score-row .price.free{color:var(--teal)}
+  .score-row .price.pay{color:var(--fg)}
+  @media(max-width:900px){
+    .score-head,.score-row{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}
+    .score-head .h,.score-row .c{padding:14px 8px;font-size:11px}
+    .score-head .h:first-child,.score-row .c:first-child{padding-left:16px}
+    .score-head .h .name{font-size:14px}
+    .score-row .c:first-child{font-size:12px;gap:6px}
+    .score-row .c:first-child .icn{width:14px;height:14px}
+    .score-row .price{font-size:14px}
+  }
+
+  /* ===== HONEST (manifesto) ===== */
+  section.honest-new{padding:140px 0 160px;position:relative;overflow:hidden}
+  .hn-head{max-width:1200px;margin:0 auto 80px;padding:0 32px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end}
+  .hn-head .lead{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);
+    display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;
+  }
+  .hn-head .lead::before{content:"";width:40px;height:1px;background:var(--teal)}
+  .hn-head h2{font-size:clamp(56px,9vw,140px);line-height:.88;letter-spacing:-0.045em;font-weight:400}
+  .hn-head h2 .k1{display:block;color:var(--fg)}
+  .hn-head h2 .k2{display:block;color:var(--teal);padding-left:1.2em;position:relative}
+  .hn-head h2 .k2::before{
+    content:"";position:absolute;left:0;top:50%;width:1em;height:4px;background:var(--warm);
+    transform:translateY(-50%);
+  }
+  .hn-head .intro{color:var(--dim);font-size:16px;line-height:1.7;max-width:36ch;padding-bottom:20px}
+  .hn-head .intro em{color:var(--fg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+
+  .manifesto{max-width:1200px;margin:0 auto;padding:0 32px;position:relative}
+  .confession{
+    display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:baseline;
+    padding:40px 0 36px;border-top:1px solid var(--hair);position:relative;
+  }
+  .confession:last-of-type{border-bottom:1px solid var(--hair)}
+  .confession .num{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;color:var(--dim);
+    padding-top:18px;align-self:start;
+  }
+  .confession .line{position:relative}
+  .confession .claim{
+    font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:clamp(36px,5.5vw,76px);line-height:1;letter-spacing:-0.03em;color:var(--fg);
+    display:inline;position:relative;padding-right:.2em;
+  }
+  .confession .claim::after{
+    content:"";position:absolute;left:-2%;right:-2%;top:52%;height:5px;
+    background:var(--warm);transform-origin:left;transform:scaleX(0);
+    transition:transform 1.1s var(--ease);border-radius:3px;
+    box-shadow:0 1px 0 rgba(27,94,99,.4);
+  }
+  .confession.on .claim::after{transform:scaleX(1)}
+  .confession .truth{
+    font-family:'Inter',sans-serif;font-style:normal;font-weight:400;font-size:17px;
+    line-height:1.55;color:var(--dim);max-width:48ch;margin-top:16px;
+    opacity:0;transform:translateY(8px);
+    transition:opacity .6s var(--ease) .6s, transform .6s var(--ease) .6s;
+  }
+  .confession.on .truth{opacity:1;transform:translateY(0)}
+  .confession .truth strong{color:var(--fg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+  .confession .badge{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--teal);padding:7px 14px;border:1px solid var(--teal);border-radius:999px;
+    white-space:nowrap;align-self:start;margin-top:22px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .confession .badge .bd{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(27,94,99,.5);animation:bdot 2s ease-in-out infinite}
+  @keyframes bdot{0%,100%{box-shadow:0 0 0 0 rgba(27,94,99,.5)}50%{box-shadow:0 0 0 5px rgba(27,94,99,0)}}
+
+  /* Giant "isn't" background art */
+  .manifesto::before{
+    content:"isn't.";position:absolute;right:-60px;top:-80px;
+    font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;
+    font-size:clamp(200px,32vw,520px);color:transparent;line-height:.85;letter-spacing:-0.06em;
+    -webkit-text-stroke:1px rgba(28,26,23,.06);
+    pointer-events:none;z-index:-1;user-select:none;
+  }
+
+  .hn-foot{
+    max-width:1200px;margin:60px auto 0;padding:0 32px;
+    display:flex;justify-content:space-between;align-items:center;gap:40px;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  }
+  .hn-foot .signed{
+    font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:22px;color:var(--fg);
+    text-transform:none;letter-spacing:-0.01em;
+  }
+  .hn-foot .signed em{color:var(--teal)}
+
+  @media(max-width:900px){
+    .hn-head{grid-template-columns:1fr;gap:24px}
+    .confession{grid-template-columns:auto 1fr;gap:16px}
+    .confession .badge{grid-column:2;margin-top:12px}
+    .confession .num{padding-top:10px}
+  }
+
+  /* ===== COLLAGE (tilted overlapping cards, Wispr-style) ===== */
+  section.collage{padding:160px 0 180px;background:var(--fg);color:var(--bg);position:relative;overflow:hidden}
+  section.collage::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle at 15% 25%,rgba(27,94,99,.08),transparent 35%),
+      radial-gradient(circle at 85% 75%,rgba(27,94,99,.1),transparent 35%);
+    pointer-events:none;
+  }
+  .col-head{max-width:1200px;margin:0 auto 80px;padding:0 32px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end;position:relative;z-index:2}
+  .col-head .mlbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#C5BDAC;display:inline-flex;align-items:center;gap:12px;margin-bottom:28px}
+  .col-head .mlbl::before{content:"";width:28px;height:1px;background:#C5BDAC}
+  .col-head h2{color:var(--bg);font-size:clamp(48px,7vw,112px);line-height:.9;letter-spacing:-0.035em;font-weight:400}
+  .col-head h2 em{color:var(--bg);font-style:italic;font-weight:500;opacity:.78}
+  .col-head p{color:#C5BDAC;font-size:16px;line-height:1.7;max-width:36ch;padding-bottom:16px}
+  .col-head p strong{color:var(--bg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+
+  .collage-grid{
+    max-width:1280px;margin:0 auto;padding:0 32px;
+    display:grid;grid-template-columns:repeat(12,1fr);gap:24px;position:relative;z-index:2;
+    min-height:620px;
+  }
+  .cg{
+    border-radius:20px;padding:36px 32px;position:relative;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.18);
+    display:flex;flex-direction:column;gap:20px;justify-content:space-between;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .cg:hover{transform:translateY(-6px) rotate(0) !important;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+  .cg .tg{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;
+    padding:6px 12px;border-radius:999px;background:rgba(28,26,23,.08);color:rgba(28,26,23,.65);
+  }
+  .cg h3{font-family:'Instrument Serif','Fraunces',serif;font-weight:500;font-style:italic;letter-spacing:-0.02em;line-height:1}
+  .cg p{font-size:14.5px;line-height:1.55}
+  .cg .who{
+    display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:20px;border-top:1px solid rgba(28,26,23,.1);
+  }
+  .cg .avatar{width:40px;height:40px;border-radius:50%;background:rgba(28,26,23,.1);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:16px;color:rgba(28,26,23,.5)}
+  .cg .who .name{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+  .cg .who .role{font-size:11px;color:rgba(28,26,23,.55);margin-top:2px}
+
+  /* color variants */
+  .cg.cream{background:#FDFAF3;color:var(--fg)}
+  .cg.lav{background:#E8DCE8;color:#3A2A3F}
+  .cg.lav .tg{background:rgba(58,42,63,.1);color:rgba(58,42,63,.7)}
+  .cg.mint{background:#CFE4D5;color:#1A3628}
+  .cg.mint .tg{background:rgba(26,54,40,.1);color:rgba(26,54,40,.7)}
+  .cg.warm{background:var(--warm);color:var(--fg)}
+  .cg.warm .tg{background:rgba(28,26,23,.14);color:rgba(28,26,23,.75)}
+  .cg.teal{background:var(--teal);color:var(--bg)}
+  .cg.teal .tg{background:rgba(244,239,230,.14);color:rgba(244,239,230,.75)}
+  .cg.teal .who{border-color:rgba(244,239,230,.14)}
+  .cg.teal .who .role{color:rgba(244,239,230,.55)}
+  .cg.teal .avatar{background:rgba(244,239,230,.14);color:rgba(244,239,230,.7)}
+  .cg.ink{background:#0D3F42;color:var(--bg)}
+  .cg.ink .tg{background:rgba(244,239,230,.1);color:rgba(244,239,230,.7)}
+  .cg.ink .who{border-color:rgba(244,239,230,.1)}
+  .cg.ink .who .role{color:rgba(244,239,230,.55)}
+
+  /* grid placements with rotations */
+  .cg.c1{grid-column:span 4;grid-row:span 2;transform:rotate(-1.5deg)}
+  .cg.c2{grid-column:span 5;grid-row:span 1;transform:rotate(1deg)}
+  .cg.c3{grid-column:span 3;grid-row:span 1;transform:rotate(2deg)}
+  .cg.c4{grid-column:span 4;grid-row:span 1;transform:rotate(-1deg)}
+  .cg.c5{grid-column:span 4;grid-row:span 1;transform:rotate(1.2deg)}
+  .cg.c1 h3{font-size:clamp(28px,3.2vw,42px)}
+  .cg.c2 h3{font-size:clamp(26px,2.8vw,36px)}
+  .cg.c3 h3{font-size:clamp(22px,2.2vw,28px)}
+  .cg.c4 h3{font-size:clamp(24px,2.6vw,32px)}
+  .cg.c5 h3{font-size:clamp(24px,2.6vw,32px)}
+
+  @media(max-width:900px){
+    .col-head{grid-template-columns:1fr;gap:20px}
+    .collage-grid{grid-template-columns:1fr;min-height:0;gap:20px}
+    .cg,.cg.c1,.cg.c2,.cg.c3,.cg.c4,.cg.c5{grid-column:1;grid-row:auto;transform:none !important}
+  }
+
+  /* ===== HONEST (card grid) ===== */
+  section.honest{padding:60px 0 140px}
+  .honest-head{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end;margin-bottom:56px;max-width:1200px;margin-left:auto;margin-right:auto;padding:0 32px}
+  .honest-head h2{font-size:clamp(48px,7vw,104px);line-height:.9}
+  .honest-head h2 em{color:var(--teal);font-style:italic}
+  .honest-head p{color:var(--dim);max-width:34ch;font-size:15px;padding-bottom:12px}
+  .honest-head p strong{color:var(--fg);font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500}
+  .honest-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    max-width:1200px;margin:0 auto;padding:0 32px;
+  }
+  .hc{
+    background:var(--raised);border:1px solid var(--hair);border-radius:18px;
+    padding:28px;position:relative;overflow:hidden;min-height:340px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+    opacity:0;transform:translateY(16px);
+    transition:opacity .6s var(--ease), transform .6s var(--ease), box-shadow .3s;
+  }
+  .hc.on{opacity:1;transform:translateY(0)}
+  .hc:hover{box-shadow:0 20px 50px rgba(28,26,23,.1)}
+  .hc .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--warm);align-self:flex-start;
+    padding:6px 10px;background:rgba(27,94,99,.1);border-radius:999px;border:1px solid rgba(27,94,99,.2);
+  }
+  .hc .badge .b-dot{width:5px;height:5px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 0 rgba(27,94,99,.6);animation:bdot 2s ease-in-out infinite}
+  @keyframes bdot{0%,100%{box-shadow:0 0 0 0 rgba(27,94,99,.5)}50%{box-shadow:0 0 0 6px rgba(27,94,99,0)}}
+  .hc .title{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:28px;line-height:1.05;letter-spacing:-0.02em;color:var(--fg)}
+  .hc .title em{color:var(--teal);font-style:italic}
+  .hc p{color:var(--dim);font-size:13.5px;line-height:1.55}
+
+  /* Hero illustration area inside each card */
+  .hc .viz{
+    height:120px;background:var(--bg);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+    border:1px solid var(--hair);
+  }
+  /* Card 1: chatbot bubble crossed out */
+  .viz-chat{background:linear-gradient(135deg,#F7F2E8,#EDE6D6)}
+  .viz-chat .bub{background:#fff;border:1px solid var(--hair);padding:10px 14px;border-radius:14px 14px 14px 4px;font-size:12px;color:var(--dim);max-width:80%;position:relative}
+  .viz-chat .bub::after{content:"";position:absolute;left:-6px;top:50%;width:100%;height:1.5px;background:var(--warm);transform:translateY(-50%) rotate(-6deg);width:112%}
+  /* Card 2: OS logos */
+  .viz-os{gap:24px}
+  .viz-os .os{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+  .viz-os .os svg{width:34px;height:34px}
+  .viz-os .os .tag{color:var(--teal);font-weight:500}
+  .viz-os .os.coming{opacity:.45}
+  .viz-os .os.coming .tag{color:var(--dim)}
+  .viz-os .arrow{width:20px;height:2px;background:var(--hair);position:relative}
+  /* Card 3: side-by-side comparison */
+  .viz-cmp{flex-direction:column;align-items:stretch;padding:12px 14px;gap:8px;justify-content:center}
+  .viz-cmp .row{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em}
+  .viz-cmp .row .tag{padding:3px 8px;border-radius:4px;font-weight:500}
+  .viz-cmp .row .tag.them{background:var(--fg);color:var(--bg)}
+  .viz-cmp .row .tag.us{background:var(--teal);color:var(--bg)}
+  .viz-cmp .row .bar{flex:1;height:5px;border-radius:3px;background:var(--hair);overflow:hidden}
+  .viz-cmp .row .bar i{display:block;height:100%;background:var(--warm);border-radius:3px}
+  /* Card 4: SmartScreen dialog */
+  .viz-ss{background:#F0F0F0;padding:14px}
+  .viz-ss .dlg{background:#fff;border-radius:4px;padding:10px 12px;border:1px solid #D4D4D4;font-family:'Segoe UI',system-ui,sans-serif;font-size:10px;color:#333;width:100%;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .viz-ss .dlg .t{font-weight:600;margin-bottom:4px;color:#1B1D21;font-size:11px}
+  .viz-ss .dlg .b{color:#666;font-size:9.5px;line-height:1.45}
+  .viz-ss .dlg .link{color:#0078D4;text-decoration:underline;margin-top:6px;display:inline-block;font-size:10px}
+  @media(max-width:1000px){.honest-grid{grid-template-columns:repeat(2,1fr)}.honest-head{grid-template-columns:1fr;gap:20px}}
+  @media(max-width:600px){.honest-grid{grid-template-columns:1fr}}
+
+  /* ===== PRIVACY ===== */
+  section.privacy{padding:140px 0}
+  .priv-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center}
+  .priv-left h2{font-size:clamp(44px,6vw,88px);line-height:.95;margin-bottom:28px}
+  .priv-left h2 em{color:var(--teal);font-style:italic}
+  .priv-left p{color:var(--dim);font-size:16px;line-height:1.7;margin-bottom:16px;max-width:52ch}
+  .priv-left .link{display:inline-flex;align-items:center;gap:10px;margin-top:20px;color:var(--teal);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+  .priv-left .link:hover{color:var(--teal-h)}
+  .priv-left .link::after{content:"→";transition:transform .22s}
+  .priv-left .link:hover::after{transform:translateX(4px)}
+  .priv-viz{
+    background:var(--fg);color:var(--bg);border-radius:20px;padding:40px;min-height:340px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:24px;
+    font-family:'JetBrains Mono',monospace;font-size:12px;position:relative;overflow:hidden;
+  }
+  .priv-viz .line{display:flex;align-items:center;gap:10px;line-height:1;letter-spacing:.06em}
+  .priv-viz .line.deleted{color:#6A6054;text-decoration:line-through;text-decoration-color:var(--warm);text-decoration-thickness:2px}
+  .priv-viz .line .ok{color:#8DC3A6}
+  .priv-viz .line .warn{color:var(--warm)}
+  .priv-viz .label{color:var(--warm);text-transform:uppercase;letter-spacing:.24em;font-size:10px;margin-bottom:16px}
+  .priv-viz pre{font-family:'JetBrains Mono',monospace;line-height:1.7;margin:0;color:#C5BDAC;font-size:12.5px}
+  .priv-viz pre b{color:var(--bg);font-weight:500}
+  .priv-viz pre .x{color:#D7A99A}
+
+  /* ===== STEPS ===== */
+  section.steps{padding:140px 0}
+  .steps h2{text-align:center;font-size:clamp(44px,6vw,88px);margin-bottom:12px}
+  .steps .lead{text-align:center;color:var(--dim);margin-bottom:72px;font-size:15px}
+  .steps-rail{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+  .steps-rail::before,.steps-rail::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+  .steps-rail::before{left:33.33%}
+  .steps-rail::after{left:66.66%}
+  .step{padding:48px 40px;position:relative;transition:background .3s}
+  .step:hover{background:var(--raised)}
+  .step .num{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(100px,12vw,180px);color:var(--teal);line-height:.9;letter-spacing:-0.055em;margin-bottom:28px;display:block}
+  .step .title{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:28px;margin-bottom:12px}
+  .step p{color:var(--dim);font-size:15px;line-height:1.6}
+
+  /* ===== FAQ ===== */
+  section.faq{padding:140px 0 100px}
+  .faq-head{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end;margin-bottom:48px}
+  .faq-head h2{font-size:clamp(44px,6vw,88px);line-height:.95}
+  .faq-head p{color:var(--dim);max-width:34ch;font-size:15px;padding-bottom:14px}
+  details.q{border-top:1px solid var(--hair);padding:24px 0}
+  details.q:last-of-type{border-bottom:1px solid var(--hair)}
+  details.q summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:baseline;font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(20px,2.4vw,30px);color:var(--fg)}
+  details.q summary::-webkit-details-marker{display:none}
+  details.q summary .qn{font-family:'JetBrains Mono',monospace;font-style:normal;font-size:12px;letter-spacing:.2em;color:var(--dim);font-weight:400}
+  details.q summary::after{content:"+";font-family:'Inter',sans-serif;font-style:normal;color:var(--teal);font-size:28px;font-weight:300;transition:transform .3s var(--ease)}
+  details.q[open] summary::after{content:"–"}
+  details.q .ans{margin-top:16px;color:var(--dim);font-size:16px;max-width:64ch;padding-left:60px}
+
+  /* ===== FINAL CTA ===== */
+  section.final{
+    padding:160px 0;background:var(--fg);color:var(--bg);text-align:center;position:relative;overflow:hidden;
+  }
+  section.final::before{
+    content:"jot";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:clamp(400px,60vw,900px);
+    color:#201E1B;line-height:1;letter-spacing:-0.07em;pointer-events:none;z-index:0;
+  }
+  section.final .inner{position:relative;z-index:2}
+  section.final h2{color:var(--bg);font-size:clamp(56px,10vw,160px);line-height:.95;margin-bottom:40px}
+  section.final h2 em{color:var(--bg);font-style:italic;opacity:.75}
+  section.final .note{color:#8F8577;margin-top:24px;font-size:13px;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.7}
+
+  /* ===== FOOTER ===== */
+  footer{padding:80px 0 60px;background:var(--fg);color:#8F8577;border-top:1px solid #2A2724}
+  .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:60px}
+  .foot .brand{color:var(--bg)}
+  .foot .brand .tag{font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:20px;margin-top:20px;color:#C5BDAC;max-width:28ch;line-height:1.4}
+  .foot h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#6A6054;font-weight:500;margin-bottom:16px}
+  .foot a{color:#C5BDAC;font-size:14px;display:block;padding:4px 0;transition:color .2s}
+  .foot a:hover{color:#8CBCC0}
+  .foot-base{display:flex;justify-content:space-between;align-items:center;padding-top:32px;border-top:1px solid #2A2724;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#6A6054;flex-wrap:wrap;gap:16px}
+  .foot-base em{color:#C5BDAC;font-style:italic;letter-spacing:.14em;text-transform:none;font-family:'Instrument Serif','Fraunces',serif;font-size:14px}
+
+  /* ===== SLIDEOVER PANEL ===== */
+  .scrim{position:fixed;inset:0;background:rgba(28,26,23,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .32s var(--ease);backdrop-filter:blur(2px)}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .panel{
+    position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);
+    background:var(--raised);z-index:90;transform:translateX(100%);
+    transition:transform .4s var(--ease);padding:56px 64px;overflow-y:auto;
+    border-left:3px solid var(--teal);
+  }
+  .panel.on{transform:translateX(0)}
+  .panel .close{position:absolute;top:28px;right:28px;width:40px;height:40px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;transition:background .2s}
+  .panel .close:hover{background:var(--hair)}
+  .panel .pn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.26em;color:var(--teal);margin-bottom:28px;margin-top:20px;text-transform:uppercase}
+  .panel h3{font-size:clamp(34px,4.4vw,52px);margin-bottom:28px;line-height:1.05}
+  .panel p{color:var(--dim);margin-bottom:18px;font-size:16px;line-height:1.7}
+  .panel .ex{background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:18px 22px;font-family:'JetBrains Mono',monospace;font-size:13px;margin-top:24px;line-height:1.9}
+  .panel .ex .row{display:flex;gap:10px;align-items:center}
+  .panel .ex .row .arr{color:var(--warm)}
+  .panel .ex strong{color:var(--teal);font-weight:500}
+
+  /* ===== Scroll reveal ===== */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
+  .rv.in{opacity:1;transform:translateY(0)}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:1000px){
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .hero h1 .l2{padding-left:0}
+    .ring{display:none}
+    .bento{grid-template-columns:repeat(6,1fr)}
+    .c-dict{grid-column:span 6;grid-row:auto}
+    .c-snip,.c-xform{grid-column:span 6}
+    .c-ctx,.c-meet,.c-fast{grid-column:span 6}
+    .cmp-grid{grid-template-columns:1fr}
+    .cmp-col{min-height:0}
+    .priv-grid{grid-template-columns:1fr;gap:40px}
+    .steps-rail{grid-template-columns:1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+    .steps-rail::before,.steps-rail::after{display:none}
+    .step{border-top:1px solid var(--hair);padding:40px 24px}
+    .step:first-child{border-top:0}
+    .faq-head{grid-template-columns:1fr;gap:24px}
+    .foot{grid-template-columns:1fr 1fr;gap:32px}
+    .honest-card{padding:48px 32px}
+    .honest-card::before{display:none}
+    .honest-card .item{grid-template-columns:30px 1fr}
+    .win-body{padding:32px 28px}
+  }
+  @media(max-width:600px){
+    .wrap{padding:0 20px}
+    .nav-row{padding:12px 20px}
+    .nav-links{gap:14px}
+    .nav-links a:not(.btn),.btn .kbd{display:none}
+    .seam-grid{grid-template-columns:1fr;gap:16px}
+    .seam-spoken{text-align:left}
+    .seam-arrow{transform:rotate(90deg);width:40px;align-self:start}
+    .feat-head{grid-template-columns:1fr}
+    .demo-head{align-items:flex-start}
+    .foot{grid-template-columns:1fr}
+    details.q summary{grid-template-columns:auto 1fr auto;gap:14px}
+    details.q .ans{padding-left:0}
+    .panel{padding:40px 24px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    .rv{opacity:1;transform:none}
+    .hero h1 .l{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Scroll progress -->
+<div class="scroll-progress" aria-hidden="true"><div class="fill" id="scrollFill"></div></div>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Local-only</span><span>Open source</span><span>Windows 10/11</span><span>No cloud</span><span>No account</span><span>No telemetry</span><span>Apache 2.0</span>
+    <span>Local-only</span><span>Open source</span><span>Windows 10/11</span><span>No cloud</span><span>No account</span><span>No telemetry</span><span>Apache 2.0</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-row">
+    <a href="#" class="brand" aria-label="Jot home">
+      <svg class="logo-wave" viewBox="0 0 48 48" width="30" height="30" fill="#1B5E63" aria-hidden="true">
+        <rect x="6"  y="16" width="8" height="16" rx="4"/>
+        <rect x="20" y="8"  width="8" height="32" rx="4"/>
+        <rect x="34" y="16" width="8" height="16" rx="4"/>
+      </svg>
+      <span class="wordmark">Jot</span>
+    </a>
+    <div class="nav-pill" role="tablist" aria-label="Mode">
+      <button class="on" role="tab" aria-selected="true" data-scroll="hero">Dictation</button>
+      <button role="tab" aria-selected="false" data-scroll="meetings">Meetings</button>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/sadlife35/Jot">GitHub</a>
+      <a href="#download" class="btn">Download <span class="kbd">.exe</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-stack hero-mode on" data-mode="hero">
+    <div class="eyebrow"><span class="dot"></span><span class="micro">Jot · local-first dictation</span></div>
+    <h1>
+      <span class="l l1">Dictation that</span>
+      <span class="l l2"><span class="ital">stays on your</span></span>
+      <span class="l l3"><span class="ital">computer</span><span class="punct">.</span></span>
+    </h1>
+    <div class="hero-cta-wrap">
+      <a id="download" href="https://github.com/sadlife35/Jot/releases" class="btn warm lg">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z"/></svg>
+        Get started on Windows
+      </a>
+      <span class="hero-avail">Available on <a href="https://github.com/sadlife35/Jot/releases">Windows 10/11</a> · Signed · 30 MB · Apache 2.0</span>
+    </div>
+  </div>
+
+  <div class="hero-stack hero-mode" data-mode="meetings">
+    <div class="eyebrow"><span class="dot"></span><span class="micro">Jot · local-first notetaker</span></div>
+    <h1>
+      <span class="l l1">Meeting notes</span>
+      <span class="l l2"><span class="ital">that never leave</span></span>
+      <span class="l l3"><span class="ital">your laptop</span><span class="punct">.</span></span>
+    </h1>
+    <div class="hero-cta-wrap">
+      <a href="https://github.com/sadlife35/Jot/releases" class="btn warm lg">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z"/></svg>
+        Get started on Windows
+      </a>
+      <span class="hero-avail">Summaries, action items, and a clean transcript — <a href="#meetings">all local</a>.</span>
+    </div>
+  </div>
+
+  <!-- SIGNATURE: live waveform strip -->
+  <div class="wrap wave-strip">
+    <div class="band">
+      <div class="key"><span class="kbd">F8</span> hold &amp; speak</div>
+      <div class="bars" id="heroBars"></div>
+      <div class="txt" id="heroTxt">let's ship tomorrow<span class="caret"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEAM — spoken/written carousel on dark -->
+<section class="seam">
+  <div class="wrap seam-wrap">
+    <span class="micro seam-eyebrow">What happens in the middle</span>
+    <div class="seam-grid drawing" id="seamGrid">
+      <div class="seam-side left">
+        <span class="seam-label">
+          <span class="mic-bars"><i></i><i></i><i></i><i></i></span>
+          You said
+        </span>
+        <div class="seam-spoken" id="seamSpoken">um so tomorrow lets ship it</div>
+      </div>
+      <div class="seam-center">
+        <svg class="seam-arrow" viewBox="0 0 160 28" aria-hidden="true">
+          <line class="line" x1="6" y1="14" x2="142" y2="14"/>
+          <polygon class="head" points="142,6 156,14 142,22"/>
+        </svg>
+        <span class="seam-chip">
+          <span class="live"></span>
+          Whisper · on device · &lt;200ms
+        </span>
+      </div>
+      <div class="seam-side right">
+        <span class="seam-label">
+          Jot typed
+          <span class="caret-blink"></span>
+        </span>
+        <div class="seam-written" id="seamWritten">Let's ship tomorrow.</div>
+      </div>
+    </div>
+    <div class="seam-dots" id="seamDots"></div>
+    <div class="seam-meta">
+      <span>Cleanup · <b>Punctuation, casing, filler</b></span>
+      <span>Dictionary · <b>Supabase · Qwen</b></span>
+      <span>Audio out · <b>0 bytes</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE between -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>talk faster than you type</span><span class="sep">◦</span>
+    <span>your <em>voice</em> stays on your disk</span><span class="sep">◦</span>
+    <span>hold. speak. release.</span><span class="sep">◦</span>
+    <span>a <em>utility</em>, not an assistant</span><span class="sep">◦</span>
+    <span>talk faster than you type</span><span class="sep">◦</span>
+    <span>your <em>voice</em> stays on your disk</span><span class="sep">◦</span>
+    <span>hold. speak. release.</span><span class="sep">◦</span>
+    <span>a <em>utility</em>, not an assistant</span><span class="sep">◦</span>
+  </div>
+</div>
+
+<!-- SCENES: Jot in the apps you already use -->
+<section class="scenes">
+  <div class="wrap">
+    <div class="scenes-head rv">
+      <h2>anywhere a <em>cursor</em> blinks.</h2>
+      <p class="micro" style="font-family:'JetBrains Mono',monospace">Slack. VS Code. Gmail. Linear. Notion. Figma. Whatever has focus — Jot types there.</p>
+    </div>
+    <div class="scene-grid">
+
+      <!-- Slack scene -->
+      <div class="scene rv">
+        <div class="photo" style="background-image:
+          linear-gradient(135deg,#6B3E1F 0%,#8B5A2E 50%,#4A2816 100%);
+          background-image:
+          linear-gradient(135deg,rgba(107,62,31,.3),rgba(74,40,22,.4)),
+          url('https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=900&q=70');"></div>
+        <div class="label">Slack</div>
+        <svg class="app-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5.1 15a2.1 2.1 0 1 1-2.1-2.1h2.1V15zm1.05 0a2.1 2.1 0 1 1 4.2 0v5.25a2.1 2.1 0 1 1-4.2 0V15zM8.25 6.1a2.1 2.1 0 1 1 2.1-2.1v2.1H8.25zm0 1.05a2.1 2.1 0 1 1 0 4.2H3a2.1 2.1 0 1 1 0-4.2h5.25zM18.9 9.25a2.1 2.1 0 1 1 2.1 2.1h-2.1V9.25zm-1.05 0a2.1 2.1 0 1 1-4.2 0V4a2.1 2.1 0 1 1 4.2 0v5.25zM15.75 18.9a2.1 2.1 0 1 1-2.1 2.1v-2.1h2.1zm0-1.05a2.1 2.1 0 1 1 0-4.2H21a2.1 2.1 0 1 1 0 4.2h-5.25z"/>
+        </svg>
+        <div class="bubble compose">
+          <div class="msg">Can you let the team know the launch is slipping to Monday? We're still waiting on legal to sign off on the new terms page. We'll have a firm timeline by end of day Thursday.</div>
+          <div class="toolbar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span style="font-weight:600">Aa</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+            <span>···</span>
+            <svg class="send" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="hud-pill">
+          <svg class="mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>
+          <div class="wbars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="kcap">F8</span>
+        </div>
+      </div>
+
+      <!-- VS Code scene -->
+      <div class="scene code rv">
+        <div class="photo" style="
+          background-image:
+          linear-gradient(135deg,rgba(20,30,42,.55),rgba(10,20,30,.7)),
+          url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=70');"></div>
+        <div class="label">VS Code</div>
+        <svg class="app-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M23.15 2.59 18.88.26a1.5 1.5 0 0 0-1.73.3L.52 15.56a1 1 0 0 0 0 1.49l1.73 1.4a1 1 0 0 0 1.33 0L23.09 3.74a1 1 0 0 0 .06-1.15zM17.14 23.74a1.5 1.5 0 0 0 1.73.3l4.27-2.33a1 1 0 0 0-.06-1.15L3.58 5.56a1 1 0 0 0-1.33 0l-1.73 1.4a1 1 0 0 0 0 1.49l16.62 15.3z"/>
+        </svg>
+        <div class="bubble">
+          <div class="ln"><span class="no">42</span><span><span class="c">// Save the signed URL for 15 minutes</span></span></div>
+          <div class="ln"><span class="no">43</span><span><span class="k">const</span> <span class="fn">cached</span> = <span class="k">await</span> redis.set(</span></div>
+          <div class="ln"><span class="no">44</span><span>&nbsp;&nbsp;<span class="s">`upload:${userId}`</span>,</span></div>
+          <div class="ln"><span class="no">45</span><span>&nbsp;&nbsp;url, { EX: <span style="color:#B5CEA8">900</span> }</span></div>
+          <div class="ln"><span class="no">46</span><span>);</span></div>
+          <div class="ln"><span class="no">47</span><span></span></div>
+          <div class="ln"><span class="no">48</span><span><span class="k">return</span> <span class="fn">res</span>.json({ url, cached });</span></div>
+        </div>
+        <div class="hud-pill">
+          <svg class="mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>
+          <div class="wbars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="kcap">F8</span>
+        </div>
+      </div>
+
+      <!-- Gmail scene -->
+      <div class="scene rv">
+        <div class="photo" style="
+          background-image:
+          linear-gradient(135deg,rgba(60,42,25,.35),rgba(30,20,12,.5)),
+          url('https://images.unsplash.com/photo-1506784365847-bbad939e9335?w=900&q=70');"></div>
+        <div class="label">Gmail</div>
+        <svg class="app-icon" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+          <path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/>
+        </svg>
+        <div class="bubble compose">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#86888E;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">To: priya@startup.co</div>
+          <div style="font-weight:600;color:#1B1D21;margin-bottom:10px;font-size:15px">Re: Onboarding feedback</div>
+          <div class="msg">Hi Priya,<br/><br/>Thanks for the detailed notes. I agree the sign-up flow feels too long — let's cut the second screen and move the invite step to after the first dictation. I'll push a branch tonight.</div>
+          <div class="toolbar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <span style="margin-left:auto;background:#C2410C;color:#fff;padding:6px 14px;border-radius:4px;font-weight:500;font-size:13px">Send</span>
+          </div>
+        </div>
+        <div class="hud-pill">
+          <svg class="mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>
+          <div class="wbars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="kcap">F8</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE (Wispr-style product features) -->
+<section class="showcase">
+  <div class="wrap" style="text-align:center;margin-bottom:0">
+    <span class="micro sc-eyebrow">Jot, in context</span>
+    <h2 style="font-size:clamp(44px,6vw,88px);line-height:.95;max-width:16ch;margin:0 auto">a tool that <em style="color:var(--teal);font-style:italic">stays out of the way</em>.</h2>
+  </div>
+
+  <div class="sc">
+
+    <!-- Row 1: Meeting note mockup -->
+    <div class="sc-row">
+      <div class="sc-text rv">
+        <div class="lbl">Meetings, written down</div>
+        <h3>A clean <em>paper trail</em> of everything said.</h3>
+        <p>One markdown file per meeting, named by date and topic. Summary, action items, and a full transcript in the same page.</p>
+        <p>Searchable with grep. Diffable with git. Deletable with a keystroke. There's no "export" button — the source of truth is already the file.</p>
+        <div class="meta">
+          <span>Format · <strong>Markdown</strong></span>
+          <span>Local · <strong>Always</strong></span>
+          <span>Export · <strong>Not needed</strong></span>
+        </div>
+      </div>
+      <div class="sc-mock rv">
+        <div class="mock-note">
+          <div class="mn-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="path">~/jot/meetings/2026-11-29-design-review.md</div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="mn-tabs">
+            <button class="on">Summary</button>
+            <button>Next steps</button>
+            <button>Transcript</button>
+          </div>
+          <div class="mn-body">
+            <div class="mn-meta">
+              <span class="date">Nov 29, 2026</span>
+              <span class="time">1:00 PM · 42 min</span>
+              <span class="dur">Jot v0.7.3</span>
+            </div>
+            <div class="mn-title">Design review — onboarding flow</div>
+            <div class="mn-section">
+              <h4>Summary</h4>
+              <p>The walkthrough gets rebuilt result-first and cut to twenty minutes, with setup steps moved into a follow-up doc.</p>
+              <p>Alix keeps the second half on permissions, which is the part people actually get stuck on. Hailey takes the doc.</p>
+            </div>
+            <div class="mn-section">
+              <h4>Next steps</h4>
+              <ul>
+                <li><span class="ck"></span><span><span class="who">Alix</span>Rewrite walkthrough result-first by Thursday.</span></li>
+                <li><span class="ck"></span><span><span class="who">Hailey</span>Own the follow-up setup doc; link from walkthrough.</span></li>
+                <li><span class="ck"></span><span><span class="who">Priya</span>Decide if new hires get live session or recording.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: File browser mockup (reverse) -->
+    <div class="sc-row reverse">
+      <div class="sc-text rv">
+        <div class="lbl">A folder you can trust</div>
+        <h3>Every file lives on <em>your disk</em>.</h3>
+        <p>Jot writes markdown, JSON, and a few audio frames. Nothing hidden, nothing proprietary. Open the folder in Explorer, grep it from the terminal, back it up with the tool you already use.</p>
+        <p>No "library," no "workspace," no "account." Just files, in a folder, named after what they are.</p>
+        <div class="meta">
+          <span>Path · <strong>~/jot</strong></span>
+          <span>Encrypted · <strong>If your disk is</strong></span>
+          <span>Sync · <strong>Your call</strong></span>
+        </div>
+      </div>
+      <div class="sc-mock rv">
+        <div class="mock-files">
+          <div class="mf-side">
+            <div class="sh">Jot</div>
+            <div class="sl on">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              meetings
+            </div>
+            <div class="sl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              snippets
+            </div>
+            <div class="sl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              models
+            </div>
+            <div class="sh">Config</div>
+            <div class="sl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+              settings.json
+            </div>
+            <div class="sl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+              dictionary.yml
+            </div>
+          </div>
+          <div class="mf-main">
+            <div class="mfh">
+              <div class="mfpath">~/jot/<strong>meetings</strong></div>
+              <div class="mfcount">8 files · 142 KB</div>
+            </div>
+            <div class="mf-list">
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-29-design-review.md</span>
+                <span class="mtag">New</span>
+                <span class="msize">12.4 KB</span>
+              </div>
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-28-standup.md</span>
+                <span></span>
+                <span class="msize">4.1 KB</span>
+              </div>
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-27-priya-1-1.md</span>
+                <span></span>
+                <span class="msize">9.8 KB</span>
+              </div>
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-25-customer-call.md</span>
+                <span></span>
+                <span class="msize">22.7 KB</span>
+              </div>
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-24-a16z-sync.md</span>
+                <span></span>
+                <span class="msize">18.2 KB</span>
+              </div>
+              <div class="mfr">
+                <svg class="micon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                <span class="mname">2026-11-22-vendor-call.md</span>
+                <span></span>
+                <span class="msize">15.5 KB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Settings JSON mockup -->
+    <div class="sc-row">
+      <div class="sc-text rv">
+        <div class="lbl">Config as a file</div>
+        <h3>The settings file <em>is</em> the settings.</h3>
+        <p>No preferences panel buried in menus. One <code>settings.json</code> you edit in your text editor. Change the hotkey, swap the model, add a dictionary term, define a voice command — save, done.</p>
+        <p>Jot watches the file. Edits take effect on save. Comments are allowed.</p>
+        <div class="meta">
+          <span>Format · <strong>JSON5</strong></span>
+          <span>Hot-reload · <strong>On save</strong></span>
+          <span>Comments · <strong>Welcome</strong></span>
+        </div>
+      </div>
+      <div class="sc-mock rv">
+        <div class="mock-json">
+          <div class="mj-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="path">~/jot/settings.json — VS Code</div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="mj-tabs">
+            <div class="t on">settings.json</div>
+            <div class="t">dictionary.yml</div>
+          </div>
+          <div class="mj-body">
+            <div class="ln"><span class="no">1</span><span>{</span></div>
+            <div class="ln"><span class="no">2</span><span>&nbsp;&nbsp;<span class="c">// Press &amp; hold to dictate.</span></span></div>
+            <div class="ln"><span class="no">3</span><span>&nbsp;&nbsp;<span class="k">"hotkey"</span>: <span class="s">"F8"</span>,</span></div>
+            <div class="ln"><span class="no">4</span><span>&nbsp;&nbsp;<span class="k">"model"</span>: <span class="s">"whisper-base.en"</span>,</span></div>
+            <div class="ln"><span class="no">5</span><span>&nbsp;&nbsp;<span class="k">"language"</span>: <span class="s">"en"</span>,</span></div>
+            <div class="ln"><span class="no">6</span><span></span></div>
+            <div class="ln"><span class="no">7</span><span>&nbsp;&nbsp;<span class="c">// Deterministic cleanup after dictation.</span></span></div>
+            <div class="ln"><span class="no">8</span><span>&nbsp;&nbsp;<span class="k">"polish"</span>: {</span></div>
+            <div class="ln"><span class="no">9</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"capitalize"</span>: <span class="b">true</span>,</span></div>
+            <div class="ln"><span class="no">10</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"punctuate"</span>: <span class="b">true</span>,</span></div>
+            <div class="ln"><span class="no">11</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"timeout_ms"</span>: <span class="n">200</span></span></div>
+            <div class="ln"><span class="no">12</span><span>&nbsp;&nbsp;},</span></div>
+            <div class="ln"><span class="no">13</span><span></span></div>
+            <div class="ln"><span class="no">14</span><span>&nbsp;&nbsp;<span class="k">"voice_commands"</span>: {</span></div>
+            <div class="ln"><span class="no">15</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"make that formal"</span>: <span class="p">"transform.formal"</span>,</span></div>
+            <div class="ln"><span class="no">16</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"insert signature"</span>: <span class="p">"snippet.signature"</span></span></div>
+            <div class="ln"><span class="no">17</span><span>&nbsp;&nbsp;}</span></div>
+            <div class="ln"><span class="no">18</span><span>}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo">
+  <div class="wrap">
+    <div class="demo-head rv">
+      <h2>try the feel.</h2>
+      <p class="micro" style="font-family:'JetBrains Mono',monospace">Click anywhere in the window → Jot "records" → text types itself.</p>
+    </div>
+    <div class="window rv" id="demoWin" role="button" tabindex="0" aria-label="Click to simulate dictation">
+      <div class="win-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="title">Untitled — Notepad</div>
+        <div style="width:40px"></div>
+      </div>
+      <div class="win-body" id="demoBody"><span class="caret"></span><span class="hint">Click to dictate</span></div>
+      <div class="hud" id="demoHud">
+        <div class="hb"><i></i><i></i><i></i><i></i><i></i></div>
+        <span>Recording · F8</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BENTO -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="feat-head rv">
+      <h2>six quiet<br/>features.</h2>
+      <p>Each one earns its place. Tap any card for a deeper look — a side panel opens with examples.</p>
+    </div>
+    <div class="bento">
+      <button class="cell c-dict rv" data-feat="0">
+        <div>
+          <div class="n">01 · Dictionary</div>
+          <h3>Teach it<br/>the names<br/><em style="font-style:italic;color:#8CBCC0;font-family:'Instrument Serif','Fraunces',serif">only you use.</em></h3>
+        </div>
+        <div class="inline-ex">
+          <span>super base → <strong>Supabase</strong></span>
+          <span>shreyaa → <strong>Shreya</strong></span>
+          <span>post gress → <strong>Postgres</strong></span>
+        </div>
+        <div class="corner">Open</div>
+      </button>
+      <button class="cell c-snip rv" data-feat="1">
+        <div>
+          <div class="n">02 · Snippets</div>
+          <h3>A paragraph from one sentence.</h3>
+        </div>
+        <p>Say "insert email signature" — the whole block lands. Saved to a plain text file you own.</p>
+        <div class="corner">Open</div>
+      </button>
+      <button class="cell c-xform rv" data-feat="2">
+        <div>
+          <div class="n">03 · Transforms</div>
+          <h3>Second drafts, instantly.</h3>
+        </div>
+        <p>Say "make that formal" or "fix grammar." The LLM runs on your machine. The rewrite lands in place.</p>
+        <div class="corner">Open</div>
+      </button>
+      <button class="cell c-ctx rv" data-feat="3">
+        <div>
+          <div class="n">04 · Context</div>
+          <h3>Different in a terminal than in Gmail.</h3>
+        </div>
+        <p>Jot reads your foreground window and formats accordingly.</p>
+        <div class="corner">Open</div>
+      </button>
+      <button class="cell c-meet rv" data-feat="4">
+        <div>
+          <div class="n">05 · Meetings</div>
+          <h3>A markdown file per call.</h3>
+        </div>
+        <p>Long-form transcription, local, searchable with grep. Nothing leaves the disk.</p>
+        <div class="corner">Open</div>
+      </button>
+      <button class="cell c-fast rv" data-feat="5">
+        <div>
+          <div class="n">06 · Fast Mode</div>
+          <h3>Sub-200<span class="ms">ms</span></h3>
+        </div>
+        <p>Skip the polish, keep the cleanup. For when the words are already right.</p>
+        <div class="corner">Open</div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- CINEMATIC (meetings) — moved here as mid-page dark moment -->
+<section class="cinematic" id="meetings">
+  <div class="cin-grid">
+    <div class="cin-left rv">
+      <div class="mlbl">Jot · meetings</div>
+      <h2>
+        Take it
+        <em>with you.</em>
+      </h2>
+      <p>Jot records the whole meeting on your own machine. Summary, action items, a clean transcript with the right names attached — written to a markdown file you own, searchable with grep, synced only if you ask.</p>
+      <a href="#download" class="cin-cta">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z"/></svg>
+        Get started on Windows
+      </a>
+      <span class="cin-sub">Signed · 30 MB · Apache 2.0</span>
+    </div>
+
+    <div class="cin-right rv">
+      <div class="transcript" role="img" aria-label="Transcript preview">
+        <div class="ts-tabs">
+          <div class="tab">My thoughts</div>
+          <div class="tab on">Transcript</div>
+          <div class="tab plus">+ Summary</div>
+        </div>
+        <div class="ts-feed">
+          <div class="ts-msg"><div class="ts-speaker s1">Hector</div><div class="ts-bubble">Let's make it easy to find the menu, hours, and bookings.</div></div>
+          <div class="ts-msg"><div class="ts-speaker s1">Hector</div><div class="ts-bubble">I'll share two design options on Thursday so we can pick a direction.</div></div>
+          <div class="ts-msg"><div class="ts-speaker s1">Hector</div><div class="ts-bubble">Does that timing work?</div></div>
+          <div class="ts-msg"><div class="ts-speaker s2">Alix</div><div class="ts-bubble">Yes. I'll send our opening hours and booking link this afternoon.</div></div>
+          <div class="ts-msg"><div class="ts-speaker s3">Maya</div><div class="ts-bubble">And I'll send the new menu photos by Friday, so you have them for the final design.</div></div>
+        </div>
+        <div class="ts-foot">
+          <div class="wbars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="time">15:09</span>
+          <span class="rec">Recording</span>
+          <div class="stop" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE (data journey map) -->
+<section class="compare" style="display:none">
+  <div class="cmp-top">
+    <h2 class="rv">where your <em>voice</em> goes.</h2>
+    <div class="intro">
+      <span class="micro" style="display:block;margin-bottom:12px">Two routes · one microphone</span>
+      Every dictation tool starts the same way — <em>your voice, on your mic</em>. From there, the paths diverge.
+    </div>
+  </div>
+
+  <div class="journey">
+
+    <!-- Jot route -->
+    <div class="route jot rv">
+      <span class="tag">● Jot · local route</span>
+      <h3>Your voice stays on <em>your PC</em>.</h3>
+      <p class="sub">Microphone → Whisper on your own CPU → text in your app. No hop ever leaves the laptop.</p>
+
+      <div class="nodes">
+        <div class="node live">
+          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg></div>
+          <div class="label">Mic</div>
+          <div class="sub">16 kHz</div>
+        </div>
+        <div class="arrow"><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+        <div class="node live">
+          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
+          <div class="label">Whisper · CPU</div>
+          <div class="sub">On-device</div>
+        </div>
+        <div class="arrow"><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+        <div class="node live">
+          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <div class="label">Your app</div>
+          <div class="sub">Text</div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-val">0<span class="u">bytes</span></span><span class="m-lbl">Sent to internet</span></div>
+        <div class="metric"><span class="m-val">&lt;200<span class="u">ms</span></span><span class="m-lbl">Release → text</span></div>
+        <div class="metric"><span class="m-val">$0</span><span class="m-lbl">Monthly cost</span></div>
+        <div class="metric"><span class="m-val">1</span><span class="m-lbl">Device involved</span></div>
+      </div>
+    </div>
+
+    <!-- Cloud route -->
+    <div class="route cloud rv">
+      <span class="tag">○ Cloud dictation · typical route</span>
+      <h3>Your voice takes <em>six hops</em>.</h3>
+      <p class="sub">Mic → upload → their load balancer → their GPUs → their logs → back to your app. Hope their TLS cert is current.</p>
+
+      <div class="nodes">
+        <div class="node">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg></div>
+          <div class="label">Mic</div>
+        </div>
+        <div class="arrow"><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+        <div class="node">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+          <div class="label">Upload</div>
+          <div class="sub">~2 MB</div>
+        </div>
+        <div class="arrow"><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+        <div class="node">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M2 12v6c0 2.2 4.5 4 10 4s10-1.8 10-4v-6"/></svg></div>
+          <div class="label">Their server</div>
+          <div class="sub">Logged</div>
+        </div>
+        <div class="arrow"><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+        <div class="node">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <div class="label">Your app</div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-val">~2<span class="u">MB</span></span><span class="m-lbl">Sent to internet</span></div>
+        <div class="metric"><span class="m-val">~400<span class="u">ms</span></span><span class="m-lbl">Release → text</span></div>
+        <div class="metric"><span class="m-val">$15<span class="u">/mo</span></span><span class="m-lbl">Monthly cost</span></div>
+        <div class="metric"><span class="m-val">3+</span><span class="m-lbl">Devices involved</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp-verdict rv">
+    <p>Same microphone, same words. <em>Different distance.</em></p>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare">
+  <div class="cmp-head">
+    <div class="rv">
+      <div class="cmp-eyebrow">Point by point</div>
+      <h2 class="cmp-title">two ways<br/>to <em>get it</em><br/>typed.</h2>
+    </div>
+    <p class="cmp-sub">The honest comparison. <strong>Where we win, we win.</strong> Where we don't, we say so. One of these costs nothing and keeps your voice on your laptop.</p>
+  </div>
+
+  <div class="receipts">
+    <div class="rc jot rv">
+      <span class="rc-tag">● Jot</span>
+      <div>
+        <div class="rc-name">Jot.</div>
+        <div class="rc-tagline">The dictation tool that stays on your computer.</div>
+      </div>
+      <div class="rc-list">
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Local only</span><span class="val">0 bytes out</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Open source</span><span class="val">Apache 2.0</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Custom dictionary</span><span class="val">Yours to edit</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Meeting transcription</span><span class="val">Local</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Voice transforms</span><span class="val">On-device LLM</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Fast mode latency</span><span class="val">&lt; 200 ms</span></div>
+        <div class="li"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Account required</span><span class="val">Never</span></div>
+      </div>
+      <div class="rc-foot">
+        <div><span class="price">Free</span></div>
+        <span class="per">30 MB · Apache 2.0</span>
+      </div>
+    </div>
+
+    <div class="rc them rv">
+      <span class="rc-tag">○ Cloud dictation tools</span>
+      <div>
+        <div class="rc-name">Wispr Flow.</div>
+        <div class="rc-tagline">Polished cloud model. Account, subscription, and audio uploads included.</div>
+      </div>
+      <div class="rc-list">
+        <div class="li no"><span class="mk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M6 18L18 6"/></svg></span><span class="lbl">Local only</span><span class="val">~2 MB upload</span></div>
+        <div class="li no"><span class="mk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M6 18L18 6"/></svg></span><span class="lbl">Open source</span><span class="val">Closed</span></div>
+        <div class="li yes"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Custom dictionary</span><span class="val">Yes</span></div>
+        <div class="li yes"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Meeting transcription</span><span class="val">Cloud</span></div>
+        <div class="li yes"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Voice transforms</span><span class="val">Cloud LLM</span></div>
+        <div class="li yes"><span class="mk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><span class="lbl">Fast mode latency</span><span class="val">~ 400 ms</span></div>
+        <div class="li no"><span class="mk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M6 18L18 6"/></svg></span><span class="lbl">Account required</span><span class="val">Yes</span></div>
+      </div>
+      <div class="rc-foot">
+        <div><span class="price">$15</span></div>
+        <span class="per">per month · subscription</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp-foot rv">
+    <div class="ln"></div>
+    <p>Same microphone. <em>Different distance.</em></p>
+    <div class="ln"></div>
+  </div>
+</section>
+
+<!-- (old scorecard hidden) -->
+<section class="compare-old" style="display:none">
+  <div class="wrap">
+    <span class="micro cmp-eyebrow">Point by point</span>
+    <h2 class="cmp-title rv">how jot <em>stacks up</em>.</h2>
+    <p class="cmp-sub">The honest comparison. Where we win, we win. Where we don't, we say so.</p>
+    <div class="scorecard rv">
+      <div class="score-head">
+        <div class="h"><div class="name">Feature</div><div class="meta">What matters</div></div>
+        <div class="h jot"><div class="name">Jot</div><div class="meta">v0.7.3</div></div>
+        <div class="h"><div class="name">Wispr Flow</div><div class="meta">Cloud</div></div>
+        <div class="h"><div class="name">SuperWhisper</div><div class="meta">Mac only</div></div>
+        <div class="h"><div class="name">whisper-flow</div><div class="meta">Python</div></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          Local only
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          Open source
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+          Windows
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/></svg>
+          Mac
+        </div>
+        <div class="c jot-c"><span class="partial">Soon</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+          Custom dictionary
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+          Meeting transcription
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="no">—</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M2 12h6m8 0h6"/></svg>
+          Voice transforms
+        </div>
+        <div class="c jot-c"><span class="yes">✓</span></div>
+        <div class="c"><span class="yes">✓</span></div>
+        <div class="c"><span class="no">—</span></div>
+        <div class="c"><span class="no">—</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Latency (Fast mode)
+        </div>
+        <div class="c jot-c"><span class="txt strong">&lt;200ms</span></div>
+        <div class="c"><span class="txt">~400ms</span></div>
+        <div class="c"><span class="txt">~250ms</span></div>
+        <div class="c"><span class="txt">~500ms</span></div>
+      </div>
+
+      <div class="score-row">
+        <div class="c">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Price
+        </div>
+        <div class="c jot-c"><span class="price free">Free</span></div>
+        <div class="c"><span class="price pay">$15/mo</span></div>
+        <div class="c"><span class="price pay">$5 once</span></div>
+        <div class="c"><span class="price free">Free</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HONEST (manifesto) -->
+<section class="honest-new" style="display:none">
+  <div class="hn-head">
+    <div>
+      <div class="lead">An errata page, up front</div>
+      <h2>
+        <span class="k1">four things</span>
+        <span class="k2">jot isn't.</span>
+      </h2>
+    </div>
+    <p class="intro">Every tool's marketing page reads like it has <em>no flaws</em>. This isn't that. Here's what Jot doesn't do, up front, before you download it.</p>
+  </div>
+
+  <div class="manifesto" id="manifesto">
+    <div class="confession">
+      <span class="num">№ 01</span>
+      <div class="line">
+        <span class="claim">Jot is a chatbot.</span>
+        <p class="truth">It's a transcription utility. <strong>No prompts, no persona, no "how can I help you."</strong> It turns the sound you made into the text you meant. That's the whole job description — and the whole appeal.</p>
+      </div>
+      <span class="badge"><span class="bd"></span>By design</span>
+    </div>
+
+    <div class="confession">
+      <span class="num">№ 02</span>
+      <div class="line">
+        <span class="claim">Jot runs on Mac.</span>
+        <p class="truth">Not yet. Windows 10/11 only. <strong>The Mac port is on the roadmap</strong> but has no date — the maintainer works on Windows, and the key hooks are OS-specific. Pull requests welcome.</p>
+      </div>
+      <span class="badge"><span class="bd"></span>On the roadmap</span>
+    </div>
+
+    <div class="confession">
+      <span class="num">№ 03</span>
+      <div class="line">
+        <span class="claim">Jot beats Wispr's cloud model.</span>
+        <p class="truth">On hard accents, likely not. Wispr has a full ML team and GPU farms retraining monthly. <strong>Jot runs on your laptop and is free and open source.</strong> Different trade-offs for different people — pick the one that fits.</p>
+      </div>
+      <span class="badge"><span class="bd"></span>Honest trade-off</span>
+    </div>
+
+    <div class="confession">
+      <span class="num">№ 04</span>
+      <div class="line">
+        <span class="claim">The installer is signed.</span>
+        <p class="truth">Not yet. SmartScreen will warn you on first run — click <code>More info → Run anyway</code>. <strong>A signing certificate is coming.</strong> It's paperwork, not a question of trust.</p>
+      </div>
+      <span class="badge"><span class="bd"></span>Working on it</span>
+    </div>
+  </div>
+
+  <div class="hn-foot">
+    <span>Dated: 29 Nov 2026 · v0.7.3</span>
+    <span class="signed">signed, <em>the maintainer</em></span>
+  </div>
+</section>
+
+<!-- COLLAGE tilted cards -->
+<section class="collage">
+  <div class="col-head rv">
+    <h2>four things <em>jot isn't</em>.</h2>
+    <p>Every tool's page reads like it has no flaws. This one doesn't. Here's the <strong>honest footnote</strong>, up front, before you download it.</p>
+  </div>
+  <div class="collage-grid" id="honest-collage">
+    <div class="cg c1 cream">
+      <span class="tg">● By design</span>
+      <h3>Not a chatbot.<br/>Not a persona.</h3>
+      <p>No prompts, no "how can I help you today." Jot turns the sound you made into the text you meant. That's the whole job.</p>
+      <div class="who">
+        <div class="avatar">01</div>
+        <div><div class="name">By design</div><div class="role">A transcription utility</div></div>
+      </div>
+    </div>
+    <div class="cg c2 teal">
+      <span class="tg">● On the roadmap</span>
+      <h3>Not on Mac. <em style="color:#8CBCC0">Not yet.</em></h3>
+      <p>Windows 10/11 only. The port is on the list; the OS hooks need rewriting. Pull requests welcome.</p>
+      <div class="who">
+        <div class="avatar">02</div>
+        <div><div class="name">On the roadmap</div><div class="role">Windows first</div></div>
+      </div>
+    </div>
+    <div class="cg c3 warm">
+      <span class="tg">● Trade-off</span>
+      <h3>Not better than cloud.</h3>
+      <p>Wispr's GPUs will beat us on hard accents. We trade some accuracy for everything staying on your laptop.</p>
+    </div>
+    <div class="cg c4 lav">
+      <span class="tg">● Working on it</span>
+      <h3>Not signed yet.</h3>
+      <p>SmartScreen will warn on first run — click <em>More info → Run anyway</em>. A signing cert is coming; it's paperwork.</p>
+      <div class="who">
+        <div class="avatar">04</div>
+        <div><div class="name">Working on it</div><div class="role">Cert incoming</div></div>
+      </div>
+    </div>
+    <div class="cg c5 mint">
+      <span class="tg">● A small promise</span>
+      <h3>Not going anywhere.</h3>
+      <p>Apache 2.0. The code is yours even if the maintainer disappears. Fork it, run it, ship your own build.</p>
+      <div class="who">
+        <div class="avatar">05</div>
+        <div><div class="name">Apache 2.0</div><div class="role">Yours to keep</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- (old honest grid hidden) -->
+<section class="honest" style="display:none">
+  <div class="honest-head rv">
+    <h2>what jot <em>isn't</em>.</h2>
+    <p>Nobody puts limitations on a landing page. We do. <strong>Honesty is the brand.</strong></p>
+  </div>
+  <div class="honest-grid" id="honest">
+    <article class="hc">
+      <span class="badge"><span class="b-dot"></span>By design</span>
+      <div class="viz viz-chat">
+        <div class="bub">how can I help you today?</div>
+      </div>
+      <div>
+        <div class="title">Not a <em>chatbot</em>.</div>
+        <p>No prompts, no persona, no "how can I help you." Jot transcribes what you said. That's the whole job description.</p>
+      </div>
+    </article>
+    <article class="hc">
+      <span class="badge"><span class="b-dot"></span>On the roadmap</span>
+      <div class="viz viz-os">
+        <div class="os">
+          <svg viewBox="0 0 24 24" fill="#1B5E63" aria-hidden="true"><path d="M3 5.5l8-1.2v7.8H3zM12 4.1L22 2.6v9.5H12zM3 12.4h8v7.8l-8-1.2zM12 12.4h10v9.1l-10-1.5z"/></svg>
+          <span class="tag">Windows</span>
+        </div>
+        <div class="arrow"></div>
+        <div class="os coming">
+          <svg viewBox="0 0 24 24" fill="#635C52" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          <span class="tag">macOS</span>
+        </div>
+      </div>
+      <div>
+        <div class="title">Not on <em>Mac</em> yet.</div>
+        <p>Windows 10/11 only, because that's what the maintainer uses. A Mac port is on the list — no date promised.</p>
+      </div>
+    </article>
+    <article class="hc">
+      <span class="badge"><span class="b-dot"></span>Trade-off</span>
+      <div class="viz viz-cmp">
+        <div class="row"><span class="tag them">Wispr</span><div class="bar"><i style="width:92%"></i></div></div>
+        <div class="row"><span class="tag us">Jot</span><div class="bar"><i style="width:78%"></i></div></div>
+        <div class="row" style="justify-content:space-between;color:var(--dim);margin-top:4px"><span>Hard-accent accuracy</span><span>est.</span></div>
+      </div>
+      <div>
+        <div class="title">Not <em>better</em> than cloud models.</div>
+        <p>Wispr has a full ML team and GPU farms. Their accuracy on hard accents probably beats ours. Jot is different — yours.</p>
+      </div>
+    </article>
+    <article class="hc">
+      <span class="badge"><span class="b-dot"></span>Working on it</span>
+      <div class="viz viz-ss">
+        <div class="dlg">
+          <div class="t">⚠ Windows protected your PC</div>
+          <div class="b">Microsoft Defender SmartScreen prevented an unrecognized app from starting.</div>
+          <div class="link">More info</div>
+        </div>
+      </div>
+      <div>
+        <div class="title">Not <em>signed</em> yet.</div>
+        <p>SmartScreen will warn on first run. Click "More info → Run anyway." A signing cert is coming — it's just paperwork.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section class="privacy" id="privacy">
+  <div class="wrap">
+    <div class="priv-grid">
+      <div class="priv-left rv">
+        <span class="micro">Privacy</span>
+        <h2 style="margin-top:20px">nothing leaves<br/>your <em>pc</em>.</h2>
+        <p>Jot writes exactly two files during a dictation. A short <code>.wav</code> for the current clip — auto-deleted the moment transcription returns. And your <code>settings.json</code>, which you edit by hand.</p>
+        <p>No analytics. No telemetry. No crash reporting. No account to sign into. A CI test fails the build if any <code>.wav</code> is left behind after a round-trip.</p>
+        <a href="https://github.com/sadlife35/Jot" class="link">See the residue test</a>
+      </div>
+      <div class="priv-viz rv" aria-hidden="true">
+        <div>
+          <div class="label">What Jot writes to disk</div>
+<pre>
+<b>$ fswatch ~/AppData/Roaming/Jot</b>
+<span class="ok">create</span>   current.wav
+<span class="warn">transcribe</span> → "Let's ship tomorrow."
+<span class="x">delete</span>   current.wav   ✓
+<span class="ok">update</span>   settings.json ✓
+
+<b>$ ls ~/AppData/Roaming/Jot</b>
+settings.json
+
+<span style="color:#8DC3A6">residue test</span>: <b>passed</b>
+</pre>
+        </div>
+        <div class="line"><span class="ok">◉</span> Audio bytes sent to internet: <b style="color:var(--bg);margin-left:auto">0</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps">
+  <div class="wrap">
+    <h2 class="rv">three steps.</h2>
+    <p class="lead">From ~/Downloads to typing with your voice. About four minutes.</p>
+    <div class="steps-rail">
+      <div class="step rv"><span class="num">01</span><div class="title">Download.</div><p>Signed Windows installer, 30 MB. Click through SmartScreen (it's unsigned at the moment).</p></div>
+      <div class="step rv"><span class="num">02</span><div class="title">Pick a model.</div><p>Choose from Tiny, Base, Small, or Large-v3-Turbo. SHA-verified on download, then loaded into RAM.</p></div>
+      <div class="step rv"><span class="num">03</span><div class="title">Hold F8.</div><p>Speak. Release. Text appears wherever your cursor was, in whatever app you were in.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="faq-head rv">
+      <h2>honest<br/>answers.</h2>
+      <p>No hedging. The things we get asked, and the things we don't want to bury.</p>
+    </div>
+    <details class="q"><summary><span class="qn">Q.01</span><span>Does Jot work offline after installing?</span></summary><div class="ans">Yes. The Whisper model is downloaded once from Hugging Face, SHA-verified, and never touched again. You can airplane-mode the machine from then on and Jot keeps working.</div></details>
+    <details class="q"><summary><span class="qn">Q.02</span><span>Do I need a GPU?</span></summary><div class="ans">No. whisper.cpp runs on CPU fine for the small and base models. A modern laptop handles real-time transcription without breaking a sweat. A GPU helps the larger models, but isn't required.</div></details>
+    <details class="q"><summary><span class="qn">Q.03</span><span>How much disk space does the model take?</span></summary><div class="ans">Tiny: 75 MB. Base: 150 MB. Small: 500 MB. Medium: 1.5 GB. Large-v3-Turbo: 1.6 GB. Most people are happy on base or small.</div></details>
+    <details class="q"><summary><span class="qn">Q.04</span><span>Can I dictate in languages other than English?</span></summary><div class="ans">Yes. Whisper supports around 100 languages. Pick a multilingual model and set your language in settings. Accuracy varies by language and model size.</div></details>
+    <details class="q"><summary><span class="qn">Q.05</span><span>Why isn't Jot on Mac yet?</span></summary><div class="ans">Because it isn't written yet. The Windows build came first because that's where the maintainer works. A Mac port is on the roadmap but has no date. Pull requests welcome.</div></details>
+    <details class="q"><summary><span class="qn">Q.06</span><span>Is this really free? What's the catch?</span></summary><div class="ans">No catch. Apache 2.0, no paid tier, no "pro" features held back, no email capture. If a feature exists, it's in the download.</div></details>
+    <details class="q"><summary><span class="qn">Q.07</span><span>Is the installer signed?</span></summary><div class="ans">Not yet. SmartScreen will warn you on first run — click "More info → Run anyway." A signing certificate is on the list.</div></details>
+    <details class="q"><summary><span class="qn">Q.08</span><span>How does Jot compare to Wispr Flow?</span></summary><div class="ans">Wispr Flow runs on cloud GPUs, has a full ML team retraining models monthly, and charges $15/month. Their audio quality on hard accents is probably better. Jot runs on your laptop and is free and open source. Different tools for different trade-offs.</div></details>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final">
+  <div class="wrap inner">
+    <h2>try it <em>today</em>.</h2>
+    <a href="#download" class="btn warm lg">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z"/></svg>
+      Download for Windows
+    </a>
+    <p class="note">If it's not your thing, uninstall in 10 seconds. No account to delete. We don't know you were here.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg viewBox="0 0 48 48" width="28" height="28" fill="#D9A458" aria-hidden="true">
+            <rect x="6"  y="16" width="8" height="16" rx="4"/>
+            <rect x="20" y="8"  width="8" height="32" rx="4"/>
+            <rect x="34" y="16" width="8" height="16" rx="4"/>
+          </svg>
+          <span style="font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-weight:500;font-size:22px;color:var(--bg)">Jot</span>
+        </div>
+        <div class="tag">Made for people who talk faster than they type.</div>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <a href="#download">Download</a>
+        <a href="#features">Features</a>
+        <a href="https://github.com/sadlife35/Jot/releases">Changelog</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Source</h4>
+        <a href="https://github.com/sadlife35/Jot">GitHub</a>
+        <a href="https://github.com/sadlife35/Jot/blob/main/LICENSE">License</a>
+        <a href="https://github.com/sadlife35/Jot#readme">Docs</a>
+        <a href="https://github.com/sadlife35/Jot/issues">Issues</a>
+      </div>
+      <div>
+        <h4>Not here</h4>
+        <a style="color:#6A6054;cursor:default">Newsletter</a>
+        <a style="color:#6A6054;cursor:default">Analytics</a>
+        <a style="color:#6A6054;cursor:default">Cookies</a>
+        <a style="color:#6A6054;cursor:default">Account</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Jot Contributors · Apache 2.0 · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></span>
+      <em>No cookies, no analytics, no newsletter, no bullshit.</em>
+    </div>
+  </div>
+</footer>
+
+<!-- KBD HELP -->
+<div class="kbd-help" id="kbdHelp" aria-hidden="true">
+  <div class="box">
+    <h4>Keyboard shortcuts</h4>
+    <ul>
+      <li>Open this help <kbd>?</kbd></li>
+      <li>Close any panel <kbd>Esc</kbd></li>
+      <li>Jump to Features <kbd>F</kbd></li>
+      <li>Jump to Meetings <kbd>M</kbd></li>
+      <li>Download for Windows <kbd>D</kbd></li>
+    </ul>
+    <div class="hint">Press ? anytime to open · Esc to close</div>
+  </div>
+</div>
+
+<!-- SLIDEOVER -->
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <button class="close" id="panelClose" aria-label="Close">×</button>
+  <div class="pn" id="panelNum">01 · Feature</div>
+  <h3 id="panelTitle">Dictionary</h3>
+  <div id="panelBody"></div>
+</aside>
+
+<script>
+(function(){
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // Logo proximity pulse
+  const logo=document.querySelector('.logo-wave');
+  if(logo && !reduced){
+    let active=false;
+    window.addEventListener('mousemove',e=>{
+      const r=logo.getBoundingClientRect();
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+      if(d<200 && !active){
+        active=true;
+        logo.classList.add('p1');
+        setTimeout(()=>{logo.classList.remove('p1');logo.classList.add('p2')},90);
+        setTimeout(()=>{logo.classList.remove('p2');logo.classList.add('p3')},180);
+        setTimeout(()=>{logo.classList.remove('p3')},270);
+        setTimeout(()=>active=false,900);
+      }
+    },{passive:true});
+  }
+
+  // Hero waveform bars (randomized heights)
+  const bars=document.getElementById('heroBars');
+  if(bars){
+    for(let i=0;i<48;i++){
+      const b=document.createElement('i');
+      const h=6+Math.random()*34;
+      b.style.height=h+'px';
+      b.style.animationDelay=(Math.random()*1.4)+'s';
+      b.style.animationDuration=(1+Math.random()*0.9)+'s';
+      bars.appendChild(b);
+    }
+  }
+  // Hero mock live-typing (line 07)
+  const hTyped=document.getElementById('heroTyped');
+  if(hTyped && !reduced){
+    const lines=[
+      "// invalidate on manual revoke",
+      "// handle the signed-url race",
+      "// expose rate-limit remaining",
+      "// drop cache when user churns",
+    ];
+    let lp=0,li=0,erase=false;
+    (function step(){
+      const cur=lines[lp];
+      if(!erase){li++;hTyped.textContent=cur.slice(0,li);if(li>=cur.length){erase=true;setTimeout(step,1600);return}setTimeout(step,55);}
+      else{li--;hTyped.textContent=cur.slice(0,li);if(li<=0){erase=false;lp=(lp+1)%lines.length;setTimeout(step,300);return}setTimeout(step,25);}
+    })();
+  }
+
+  // Hero text rotator (short)
+  const heroTxt=document.getElementById('heroTxt');
+  const heroLines=["let's ship tomorrow.","can you send the doc?","we should refactor this.","sounds good, talk soon."];
+  let hi=0;
+  if(heroTxt && !reduced){
+    setInterval(()=>{
+      hi=(hi+1)%heroLines.length;
+      heroTxt.style.opacity=0;
+      setTimeout(()=>{
+        heroTxt.innerHTML=heroLines[hi]+'<span class="caret"></span>';
+        heroTxt.style.opacity=1;
+      },350);
+    },3500);
+    heroTxt.style.transition='opacity .35s ease';
+  }
+
+  // Seam carousel
+  const pairs=[
+    ['um so tomorrow lets ship it',"Let's ship tomorrow."],
+    ['hey can you send me the doc',"Can you send me the doc?"],
+    ['we should probably refactor',"We should refactor."],
+    ['yeah I think it works',"Yes, I think it works."],
+    ['ok sounds good talk soon',"Sounds good, talk soon."],
+  ];
+  const sp=document.getElementById('seamSpoken'), wr=document.getElementById('seamWritten'), grid=document.getElementById('seamGrid');
+  const dotsEl=document.getElementById('seamDots');
+  pairs.forEach((_,i)=>{const d=document.createElement('i');if(i===0)d.classList.add('on');dotsEl.appendChild(d)});
+  const dots=dotsEl.querySelectorAll('i');
+  let si=0;
+  function seamCycle(){
+    sp.style.opacity=0;wr.style.opacity=0;grid.classList.remove('drawing');
+    setTimeout(()=>{
+      si=(si+1)%pairs.length;
+      sp.textContent=pairs[si][0];wr.textContent=pairs[si][1];
+      dots.forEach((d,i)=>d.classList.toggle('on',i===si));
+      sp.style.opacity=1;
+      void grid.offsetWidth;grid.classList.add('drawing');
+      setTimeout(()=>wr.style.opacity=1,800);
+    },450);
+  }
+  sp.style.transition='opacity .45s ease';wr.style.transition='opacity .45s ease';
+  if(!reduced) setInterval(seamCycle,4200);
+
+  // Fake Notepad demo
+  const win=document.getElementById('demoWin'),body=document.getElementById('demoBody'),hud=document.getElementById('demoHud');
+  const script="This is Jot. Running on my PC. No account, no cloud. Just here, doing its job. Hold the key, speak, release — this text appears.";
+  let typing=false;
+  function runDemo(){
+    if(typing) return;
+    typing=true;
+    body.innerHTML='<span class="caret"></span>';
+    hud.classList.add('on');
+    let idx=0;
+    const iv=setInterval(()=>{
+      idx++;
+      body.innerHTML=script.slice(0,idx)+'<span class="caret"></span>';
+      if(idx>=script.length){
+        clearInterval(iv);
+        setTimeout(()=>{hud.classList.remove('on');
+          body.innerHTML=script+'<span class="caret"></span><span class="hint">Click to dictate again</span>';
+          typing=false;
+        },700);
+      }
+    },38);
+  }
+  win.addEventListener('click',runDemo);
+  win.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();runDemo()}});
+
+  // Honest staggered reveal
+  const hc=document.getElementById('honest'),hItems=hc.querySelectorAll('.hc');
+  new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)hItems.forEach((it,k)=>setTimeout(()=>it.classList.add('on'),k*140))})},{threshold:.2}).observe(hc);
+
+  // Generic reveal
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  // Slideover
+  const FEATS=[
+    {n:'01 · Dictionary',t:'Teach it the names only you use.',body:`<p>Supabase, Qwen, Postgres, your co-worker Shreya. Whisper learns them once. Jot types them right forever — case-preserving, longest-match-first, with your own dictionary file.</p><p>Edit it in any text editor. Keep it in a repo. Share it with your team.</p><div class="ex"><div class="row">super base <span class="arr">→</span> <strong>Supabase</strong></div><div class="row">shreyaa <span class="arr">→</span> <strong>Shreya</strong></div><div class="row">post gress <span class="arr">→</span> <strong>Postgres</strong></div><div class="row">qwenn <span class="arr">→</span> <strong>Qwen</strong></div></div>`},
+    {n:'02 · Snippets',t:'A paragraph from one sentence.',body:`<p>Say "insert email signature" and the whole block lands at your cursor. One trigger per block of text — as boring and reliable as it sounds.</p><p>Snippets are plain text, versioned in a file you own. Save anything you type more than twice.</p><div class="ex"><div class="row">trigger: <strong>insert signature</strong></div><div class="row">↓</div><div class="row">Thanks,<br/>Tharun</div></div>`},
+    {n:'03 · Transforms',t:'Second drafts, instantly.',body:`<p>After a dictation lands, say "make that formal" or "fix grammar" and the text gets rewritten in place.</p><p>The LLM runs on your machine — a small instruct model you download once. No tokens billed. No cloud call. The same privacy guarantee as dictation itself.</p><div class="ex"><div class="row"><strong>yo meeting at 3</strong></div><div class="row">↓ "make that formal"</div><div class="row">The meeting is at 3 PM.</div></div>`},
+    {n:'04 · Context',t:'Different in a terminal than in Gmail.',body:`<p>Jot notices whether your cursor is in VS Code, a terminal, or Gmail — and formats accordingly. Code reads like code (snake_case, no sentence-casing). Prose reads like prose. Shell commands land without punctuation.</p><p>No manual mode switching. It just watches the foreground window class.</p><div class="ex"><div class="row">VS Code: <strong>const user = getUser()</strong></div><div class="row">Gmail: <strong>Hi Priya, I'm writing to…</strong></div><div class="row">Terminal: <strong>git status</strong></div></div>`},
+    {n:'05 · Meetings',t:'A markdown file per call.',body:`<p>Long-form transcription while you're on a video call. One markdown file per call, named by date and topic.</p><p>All local. All searchable with grep. All yours to keep or delete. Nothing is uploaded anywhere — the call audio is captured from your system, transcribed on your CPU, written to disk.</p><div class="ex"><div class="row">~/jot/meetings/</div><div class="row">&nbsp;&nbsp;2026-11-29-standup.md</div><div class="row">&nbsp;&nbsp;2026-11-28-design-review.md</div></div>`},
+    {n:'06 · Fast Mode',t:'Under 200 milliseconds.',body:`<p>Skip the LLM polish, keep the deterministic cleanup (dictionary, capitalization, voice commands).</p><p>For when you need text in your window, right now. Under 200 ms from release to visible text on a modern laptop with the <code>base</code> model.</p><div class="ex"><div class="row">release → <strong>&lt; 200 ms</strong></div></div>`},
+  ];
+  const scrim=document.getElementById('scrim'),panel=document.getElementById('panel');
+  const pNum=document.getElementById('panelNum'),pTitle=document.getElementById('panelTitle'),pBody=document.getElementById('panelBody');
+  function openPanel(i){const f=FEATS[i];pNum.textContent=f.n;pTitle.textContent=f.t;pBody.innerHTML=f.body;scrim.classList.add('on');panel.classList.add('on');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+  function closePanel(){scrim.classList.remove('on');panel.classList.remove('on');panel.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+  // ----- Smooth scroll with sticky-nav offset -----
+  function scrollToId(id){
+    const el=document.getElementById(id); if(!el) return;
+    const nav=document.querySelector('header.nav');
+    const navH=(nav?nav.getBoundingClientRect().height:0)+28;
+    const y=el.getBoundingClientRect().top+window.scrollY-navH;
+    window.scrollTo({top:y,behavior:reduced?'auto':'smooth'});
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    const href=a.getAttribute('href');
+    if(href.length<2) return;
+    a.addEventListener('click',e=>{
+      const id=href.slice(1);
+      if(document.getElementById(id)){ e.preventDefault(); scrollToId(id); history.replaceState(null,'','#'+id); }
+    });
+  });
+
+  // ----- Dictation / Meetings toggle (persisted) -----
+  function setMode(mode){
+    document.querySelectorAll('.hero-mode').forEach(h=>{
+      h.classList.toggle('on',h.dataset.mode===mode);
+    });
+    document.querySelectorAll('.nav-pill button').forEach(b=>{
+      const match=(b.dataset.mode===mode);
+      b.classList.toggle('on',match);
+      b.setAttribute('aria-selected',match?'true':'false');
+    });
+    try{localStorage.setItem('jot.mode',mode)}catch(e){}
+  }
+  const pillBtns=document.querySelectorAll('.nav-pill button');
+  if(pillBtns[0]) pillBtns[0].dataset.mode='hero';
+  if(pillBtns[1]) pillBtns[1].dataset.mode='meetings';
+  pillBtns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      setMode(btn.dataset.mode);
+      scrollToId('hero');
+    });
+  });
+  try{
+    const saved=localStorage.getItem('jot.mode');
+    if(saved==='meetings') setMode('meetings');
+  }catch(e){}
+
+  // ----- Scroll progress bar -----
+  const scrollFill=document.getElementById('scrollFill');
+  if(scrollFill){
+    const upd=()=>{
+      const doc=document.documentElement;
+      const max=doc.scrollHeight-window.innerHeight;
+      const p=max>0?window.scrollY/max:0;
+      scrollFill.style.width=(p*100)+'%';
+    };
+    window.addEventListener('scroll',upd,{passive:true});
+    window.addEventListener('resize',upd,{passive:true});
+    upd();
+  }
+
+  // ----- Keyboard shortcut help ("?" to toggle) -----
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||tag==='select'||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==='?'){e.preventDefault();const el=document.getElementById('kbdHelp');if(el) el.classList.toggle('on')}
+    if(e.key==='Escape'){const el=document.getElementById('kbdHelp');if(el) el.classList.remove('on')}
+    if(e.key==='f'||e.key==='F'){e.preventDefault();scrollToId('features')}
+    if(e.key==='m'||e.key==='M'){e.preventDefault();scrollToId('meetings')}
+    if(e.key==='d'||e.key==='D'){e.preventDefault();const a=document.getElementById('download');if(a)a.click()}
+  });
+
+  // ----- External links open in new tab -----
+  document.querySelectorAll('a[href^="http"]').forEach(a=>{
+    try{const u=new URL(a.href);if(u.origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}}catch(e){}
+  });
+
+  document.querySelectorAll('.cell').forEach(c=>c.addEventListener('click',()=>openPanel(+c.dataset.feat)));
+  scrim.addEventListener('click',closePanel);
+  document.getElementById('panelClose').addEventListener('click',closePanel);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+})();
+</script>
+
+</body>
+</html>
